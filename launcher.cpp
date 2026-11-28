@@ -249,13 +249,13 @@ void setEffectiveLD(int ld) { g_effectiveLD = ld; }
 static int g_rootDepth = 0;
 
 // Serial CPU recursion down to the launch depth, then one GPU BFS per node.
-static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, Hash128 hash,
+static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, HashPair hash,
                                  void *gpuBuffer, size_t bufferSize)
 {
     if (g_useTT && depth >= 2)
     {
         uint64 c;
-        if (losslessProbe(hostLosslessTTs[depth], hash, &c)) { g_hostTTHits++; return uint128(c); }
+        if (losslessProbe(hostLosslessTTs[depth], canon(hash), &c)) { g_hostTTHits++; return uint128(c); }
         g_hostTTMisses++;
     }
     uint128 count;
@@ -293,7 +293,7 @@ static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, Hash128 
             XQWork c = w;
             int from = slotSq(w.w, side * 16 + moves[i].slot());
             int cap = makeMoveC(c, side, moves[i]);
-            Hash128 ch = g_useTT ? updateHash(hash, side, moves[i].slot(), from, moves[i].to(), cap) : Hash128{0, 0};
+            HashPair ch = g_useTT ? updateHashPair(hash, side, moves[i].slot(), from, moves[i].to(), cap) : HashPair{};
             XQPos cp;
             storeWork(c, cp);
             uint128 sub = perft_cpu_recurse(&cp, side ^ 1, depth - 1, ch, gpuBuffer, bufferSize);
@@ -310,7 +310,7 @@ static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, Hash128 
         }
     }
     if (g_useTT && depth >= 2 && count.hi == 0)
-        losslessStore(hostLosslessTTs[depth], hash, count.lo);
+        losslessStore(hostLosslessTTs[depth], canon(hash), count.lo);
     return count;
 }
 
@@ -333,7 +333,7 @@ static void printResult(int depth, const uint128 &r, double secs)
 void perftLauncher(const XQPos *pos, int side, int depth, int launchDepth, bool divide)
 {
     (void)launchDepth;
-    Hash128 rootHash = g_useTT ? computeHash(*pos, side) : Hash128{0, 0};
+    HashPair rootHash = g_useTT ? computeHashPair(*pos, side) : HashPair{};
     g_rootDepth = depth;
     Timer timer;
     timer.start();
@@ -351,7 +351,7 @@ void perftLauncher(const XQPos *pos, int side, int depth, int launchDepth, bool 
             XQWork c = w;
             int from = slotSq(w.w, side * 16 + moves[i].slot());
             int cap = makeMoveC(c, side, moves[i]);
-            Hash128 ch = g_useTT ? updateHash(rootHash, side, moves[i].slot(), from, moves[i].to(), cap) : Hash128{0, 0};
+            HashPair ch = g_useTT ? updateHashPair(rootHash, side, moves[i].slot(), from, moves[i].to(), cap) : HashPair{};
             XQPos cp;
             storeWork(c, cp);
             uint128 sub = perft_cpu_recurse(&cp, side ^ 1, depth - 1, ch, preAllocatedBufferHost, g_preAllocatedMemorySize);
@@ -376,13 +376,13 @@ void perftLauncher(const XQPos *pos, int side, int depth, int launchDepth, bool 
 // CPU-only perft (-cpu): same move generator, host lossless TTs for depth >= 2
 // -------------------------------------------------------------------------
 template <int side>
-static uint64 perft_cpu(const XQWork &w, int depth, Hash128 hash)
+static uint64 perft_cpu(const XQWork &w, int depth, HashPair hash)
 {
     if (depth == 1) return (uint64)countLegal<side>(w);
     if (g_useTT && hostLosslessTTs[depth].buckets)
     {
         uint64 c;
-        if (losslessProbe(hostLosslessTTs[depth], hash, &c)) return c;
+        if (losslessProbe(hostLosslessTTs[depth], canon(hash), &c)) return c;
     }
     CMove moves[MAX_MOVES];
     int n = generateMoves<side>(w, moves);
@@ -392,10 +392,10 @@ static uint64 perft_cpu(const XQWork &w, int depth, Hash128 hash)
         XQWork c = w;
         int from = slotSq(w.w, side * 16 + moves[i].slot());
         int cap = makeMove<side>(c, moves[i].slot(), moves[i].to());
-        Hash128 ch = g_useTT ? updateHash(hash, side, moves[i].slot(), from, moves[i].to(), cap) : Hash128{0, 0};
+        HashPair ch = g_useTT ? updateHashPair(hash, side, moves[i].slot(), from, moves[i].to(), cap) : HashPair{};
         count += perft_cpu<side ^ 1>(c, depth - 1, ch);
     }
-    if (g_useTT && hostLosslessTTs[depth].buckets) losslessStore(hostLosslessTTs[depth], hash, count);
+    if (g_useTT && hostLosslessTTs[depth].buckets) losslessStore(hostLosslessTTs[depth], canon(hash), count);
     return count;
 }
 
@@ -404,7 +404,7 @@ uint64 perft_cpu_dispatch(const XQPos *pos, int side, int depth)
     if (depth == 0) return 1;
     XQWork w;
     loadWork(*pos, w);
-    Hash128 h = g_useTT ? computeHash(*pos, side) : Hash128{0, 0};
+    HashPair h = g_useTT ? computeHashPair(*pos, side) : HashPair{};
     return side == RED ? perft_cpu<RED>(w, depth, h) : perft_cpu<BLACK>(w, depth, h);
 }
 

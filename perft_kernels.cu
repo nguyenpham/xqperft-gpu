@@ -153,9 +153,9 @@ struct GpuBumpAllocator
 // make move on parent, store child, count child's moves (TT: hash + probe)
 template <int side, bool useTT>
 __launch_bounds__(BLOCK_SIZE, MIN_BLOCKS_PER_MP)
-__global__ void makemove_and_count_moves_kernel(const XQPos *parentBoards, const Hash128 *parentHashes,
+__global__ void makemove_and_count_moves_kernel(const XQPos *parentBoards, const HashPair *parentHashes,
                                                 const int *indices, const CMove *moves,
-                                                XQPos *outPositions, Hash128 *outHashes,
+                                                XQPos *outPositions, HashPair *outHashes,
                                                 int *moveCounts, uint64 *ttHitCounts,
                                                 TTTable deviceTT, int nThreads)
 {
@@ -171,9 +171,9 @@ __global__ void makemove_and_count_moves_kernel(const XQPos *parentBoards, const
     int nMoves;
     if (useTT)
     {
-        Hash128 h = updateHash(parentHashes[parentIndex], side, m.slot(), from, m.to(), cap);
+        HashPair h = updateHashPair(parentHashes[parentIndex], side, m.slot(), from, m.to(), cap);
         uint64 ttCount;
-        bool hit = ttProbe(deviceTT, h, &ttCount);
+        bool hit = ttProbe(deviceTT, canon(h), &ttCount);
         statAdd(2, 1);
         statAdd(3, hit ? 1 : 0);
         if (hit)
@@ -256,7 +256,7 @@ __device__ __forceinline__ int fusedCountChildren(const XQWork &w)
 template <int side, bool useTT>
 __launch_bounds__(BLOCK_SIZE, MIN_BLOCKS_PER_MP)
 __global__ void fused_2level_leaf_kernel(const XQPos *__restrict__ positions,
-                                         const Hash128 *__restrict__ hashes,
+                                         const HashPair *__restrict__ hashes,
                                          const int *__restrict__ indices,
                                          const CMove *__restrict__ moves,
                                          uint64 *__restrict__ globalPerftCounter,
@@ -275,7 +275,7 @@ __global__ void fused_2level_leaf_kernel(const XQPos *__restrict__ positions,
         {
             int from = slotSq(w.w, side * 16 + m.slot());
             int cap = makeMove<side>(w, m.slot(), m.to());
-            Hash128 h = updateHash(hashes[boardIndex], side, m.slot(), from, m.to(), cap);
+            Hash128 h = canon(updateHashPair(hashes[boardIndex], side, m.slot(), from, m.to(), cap));
             uint64 ttCount;
             bool hit = HASH_IN_LEAF_KERNEL && ttProbe(leafTT, h, &ttCount);
             statAdd(0, 1);
@@ -331,22 +331,22 @@ struct DedupEntry
     uint64 hashHi;
     uint64 index1;   // [63:32] generation, [31:0] 1-based position index
 };
-__global__ void write_dedup_table(const Hash128 *hashes, DedupEntry *dedupTable, uint64 dedupMask, int n, uint32 generation)
+__global__ void write_dedup_table(const HashPair *hashes, DedupEntry *dedupTable, uint64 dedupMask, int n, uint32 generation)
 {
     uint32 idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) return;
-    Hash128 h = hashes[idx];
+    Hash128 h = canon(hashes[idx]);
     DedupEntry *ptr = &dedupTable[h.lo & dedupMask];
     uint64 hi = h.hi;
     uint64 idx1 = ((uint64)generation << 32) | (uint64)(idx + 1);
     asm volatile("st.global.v2.u64 [%0], {%1,%2};" ::"l"(ptr), "l"(hi), "l"(idx1));
 }
-__global__ void check_duplicates(const Hash128 *hashes, DedupEntry *dedupTable, uint64 dedupMask,
+__global__ void check_duplicates(const HashPair *hashes, DedupEntry *dedupTable, uint64 dedupMask,
                                  int *moveCounts, uint64 *ttHitCounts, int *redirects, int n, uint32 generation)
 {
     uint32 idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) return;
-    Hash128 h = hashes[idx];
+    Hash128 h = canon(hashes[idx]);
     uint64 storedHi, storedIdx1;
     const DedupEntry *ptr = &dedupTable[h.lo & dedupMask];
     asm volatile("ld.global.v2.u64 {%0,%1}, [%2];" : "=l"(storedHi), "=l"(storedIdx1) : "l"(ptr));
@@ -379,14 +379,14 @@ __global__ void reduce_by_parent(const uint64 *childCounts, const int *childToPa
     if (c > 0) atomicAdd(&parentCounts[childToParent[idx]], c);
 }
 __global__ void add_tt_hits_and_store(uint64 *positionCounts, const uint64 *ttHitCounts,
-                                      const Hash128 *posHashes, TTTable tt,
+                                      const HashPair *posHashes, TTTable tt,
                                       const int *redirects, int numPositions)
 {
     uint32 idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= numPositions) return;
     uint64 total = positionCounts[idx] + ttHitCounts[idx];
     positionCounts[idx] = total;
-    if (!redirects || redirects[idx] < 0) ttStore(tt, posHashes[idx], total);
+    if (!redirects || redirects[idx] < 0) ttStore(tt, canon(posHashes[idx]), total);
 }
 __global__ void reduce_sum_uint64(const uint64 *values, uint64 *globalSum, int n)
 {
@@ -399,7 +399,7 @@ __global__ void reduce_sum_uint64(const uint64 *values, uint64 *globalSum, int n
 struct BFSLevelSave
 {
     int *indicesToParent;
-    Hash128 *hashes;
+    HashPair *hashes;
     uint64 *ttHitCounts;
     int *redirects;
     int count;
@@ -439,12 +439,12 @@ uint64 perft_gpu_host_bfs(const XQPos *pos, int rootSide, int depth, void *gpuBu
 
     XQPos *d_rootPos = alloc.alloc<XQPos>(1);
     cudaMemcpy(d_rootPos, pos, sizeof(XQPos), cudaMemcpyHostToDevice);
-    Hash128 *d_rootHash = nullptr;
+    HashPair *d_rootHash = nullptr;
     if (g_useTT)
     {
-        Hash128 rootHash = computeHash(*pos, rootSide);
-        d_rootHash = alloc.alloc<Hash128>(1);
-        cudaMemcpy(d_rootHash, &rootHash, sizeof(Hash128), cudaMemcpyHostToDevice);
+        HashPair rootHash = computeHashPair(*pos, rootSide);
+        d_rootHash = alloc.alloc<HashPair>(1);
+        cudaMemcpy(d_rootHash, &rootHash, sizeof(HashPair), cudaMemcpyHostToDevice);
     }
     CMove rootMoves[MAX_MOVES];
     int rootMoveCount = generateMovesC(rw, rootSide, rootMoves);
@@ -457,7 +457,7 @@ uint64 perft_gpu_host_bfs(const XQPos *pos, int rootSide, int depth, void *gpuBu
     cudaMemset(d_perftCounter, 0, sizeof(uint64));
 
     XQPos *d_prevBoards = d_rootPos;
-    Hash128 *d_prevHashes = d_rootHash;
+    HashPair *d_prevHashes = d_rootHash;
     int currentCount = rootMoveCount;
     bool use2LevelLeaf = depth >= 3;
     int bfsMinLevel = use2LevelLeaf ? 3 : 2;
@@ -470,7 +470,7 @@ uint64 perft_gpu_host_bfs(const XQPos *pos, int rootSide, int depth, void *gpuBu
     {
         int remainingDepth = level;
         XQPos *d_curBoards = alloc.alloc<XQPos>(currentCount);
-        Hash128 *d_curHashes = g_useTT ? alloc.alloc<Hash128>(currentCount) : nullptr;
+        HashPair *d_curHashes = g_useTT ? alloc.alloc<HashPair>(currentCount) : nullptr;
         int *d_moveCounts = alloc.alloc<int>(currentCount);
         uint64 *d_ttHitCounts = g_useTT ? alloc.alloc<uint64>(currentCount) : nullptr;
         if (!d_curBoards || !d_moveCounts || (g_useTT && (!d_curHashes || !d_ttHitCounts))) BFS_OOM();

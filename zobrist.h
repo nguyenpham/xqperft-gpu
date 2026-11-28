@@ -64,3 +64,47 @@ XQ_HD FI Hash128 updateHash(Hash128 h, int side, int slot, int from, int to, int
     }
     return h;
 }
+
+// -------------------------------------------------------------------------
+// Mirror symmetry. Xiangqi is symmetric under the left-right mirror (file a
+// <-> file i): perft(P) == perft(mirror(P)). Every position carries the hash
+// of itself (n) and of its mirror image (m), both updated incrementally; the
+// TTs and the BFS dedup use the canonical one (the smaller), so a position
+// and its mirror share one entry. The start position is symmetric, so its
+// tree is full of mirror pairs.
+// -------------------------------------------------------------------------
+XQ_HD FI int mirrorSq(int s) { return 18 * sqRow(s) + 8 - s; }   // r*9 + (8 - c)
+
+struct HashPair
+{
+    Hash128 n, m;
+};
+
+XQ_HD FI Hash128 canon(const HashPair &p)
+{
+    bool first = (p.n.hi < p.m.hi) || (p.n.hi == p.m.hi && p.n.lo <= p.m.lo);
+    return first ? p.n : p.m;
+}
+
+XQ_HD FI HashPair computeHashPair(const XQPos &p, int side)
+{
+    HashPair h;
+    h.n = computeHash(p, side);
+    XQPos q;
+    for (int i = 0; i < 8; i++) q.w[i] = 0;
+    for (int i = 0; i < 32; i++)
+    {
+        int s = slotSq(p.w, i);
+        int t = (s == SQ_NONE) ? SQ_NONE : mirrorSq(s);
+        q.w[i >> 2] |= (uint32)t << ((i & 3) * 8);
+    }
+    h.m = computeHash(q, side);
+    return h;
+}
+
+XQ_HD FI HashPair updateHashPair(HashPair h, int side, int slot, int from, int to, int capSlot)
+{
+    h.n = updateHash(h.n, side, slot, from, to, capSlot);
+    h.m = updateHash(h.m, side, slot, mirrorSq(from), mirrorSq(to), capSlot);
+    return h;
+}
