@@ -122,6 +122,18 @@ remaining depth; nothing is ever evicted) and calls the GPU for each subtree. A 
 out of BFS memory returns "OOM", the host recurses one ply deeper instead and lowers the launch
 depth (results of a failed call are never used).
 
+### Root-move checkpoint (`-progress`)
+
+Start perft 12 takes days, so a stop (reboot, power cut, driver reset) must not lose it. With
+`-progress <file>` every finished root move is appended to the file as `<depth> <move> <count>`
+(opened, written and closed per line, so a crash loses at most the root move being searched).
+When a depth starts, the lines of that depth are read back; those root moves are not searched
+again, and their count is also put into the host TT of the child's remaining depth, so the
+mirror twin of a finished root move is still free. Only the root level is checkpointed: the TTs
+are not saved, so a resumed run rebuilds them (slower for the first root moves). Tested on start
+perft 8: a full run, then a run from a file holding the first 20 of 44 lines, give the same total
+and the same 44 lines.
+
 ### Fix made in the port
 
 perft_gpu_2026 allocates the leaf count buffer even when the last BFS level is empty. My first

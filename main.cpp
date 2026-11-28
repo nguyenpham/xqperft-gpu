@@ -18,6 +18,7 @@ static void usage()
     printf(
         "Usage: xqperft_gpu [<fen>|startpos] <depth> [options]\n"
         "  -from <d>     first depth to compute (default 1; depths from..depth are printed)\n"
+        "  -progress <f> checkpoint file: finished root moves are appended, and read back on restart\n"
         "  -divide       print the count of every root move at the last depth\n"
         "  -nott         no transposition tables (raw move generation speed)\n"
         "  -dtt <MB>     device TT budget (default: 95%% of the free VRAM after the BFS buffer)\n"
@@ -27,6 +28,8 @@ static void usage()
         "  -ld <n>       launch depth: GPU BFS for subtrees of n plies (default: auto)\n"
         "  -cpu          CPU only (no GPU)\n");
 }
+
+extern std::string g_progressFile;
 
 int main(int argc, char **argv)
 {
@@ -47,6 +50,7 @@ int main(int argc, char **argv)
         else if (a == "-divide") divide = true;
         else if (a == "-ld") ldOverride = atoi(next());
         else if (a == "-from") fromDepth = atoi(next());
+        else if (a == "-progress") g_progressFile = next();
         else if (a == "-dtt") g_deviceTTBudgetMB = atoi(next());
         else if (a == "-htt") g_hostTTBudgetMB = atoi(next());
         else if (a == "-bfs") g_bfsBudgetMB = atoi(next());

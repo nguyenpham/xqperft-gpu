@@ -1,5 +1,6 @@
 // launcher.cpp - GPU init, TT allocation, CPU recursion above the GPU launch
 // depth, CPU-only perft. Ported from perft_gpu_2026's launcher.cu.
+#include <map>
 #include <cuda_runtime.h>
 #include <math.h>
 #include <stdio.h>
@@ -248,6 +249,66 @@ void setEffectiveLD(int ld) { g_effectiveLD = ld; }
 
 static int g_rootDepth = 0;
 
+// -------------------------------------------------------------------------
+// Root-move checkpoint (-progress <file>). A deep run (start perft 12 takes
+// days) can be stopped and restarted without losing finished root moves:
+// after every root move "<depth> <move> <count>" is appended to the file
+// (and flushed); at start the lines of the current depth are read back and
+// those root moves are not searched again. The file is plain text: delete it
+// to start from scratch.
+// -------------------------------------------------------------------------
+std::string g_progressFile;
+static std::map<std::string, uint128> g_resumed;   // "<depth> <move>" -> count
+
+static bool parseU128(const char *s, uint128 &out)
+{
+    uint128 r;
+    if (!*s) return false;
+    for (; *s; s++)
+    {
+        if (*s < '0' || *s > '9') return false;
+        uint128 t = r;
+        for (int k = 1; k < 10; k++) r += t;   // r *= 10
+        r += (uint64)(*s - '0');
+    }
+    out = r;
+    return true;
+}
+
+static void loadProgress(int depth)
+{
+    g_resumed.clear();
+    if (g_progressFile.empty()) return;
+    FILE *f = fopen(g_progressFile.c_str(), "r");
+    if (!f) return;
+    char line[256];
+    int n = 0;
+    while (fgets(line, sizeof(line), f))
+    {
+        int d;
+        char mv[32], num[64];
+        uint128 c;
+        if (sscanf(line, "%d %31s %63s", &d, mv, num) == 3 && d == depth && parseU128(num, c))
+        {
+            g_resumed[std::to_string(d) + " " + mv] = c;
+            n++;
+        }
+    }
+    fclose(f);
+    if (n) printf("  resumed %d root moves of depth %d from %s\n", n, depth, g_progressFile.c_str());
+}
+
+static void saveProgress(int depth, const std::string &mv, const uint128 &c)
+{
+    if (g_progressFile.empty()) return;
+    FILE *f = fopen(g_progressFile.c_str(), "a");
+    if (!f) return;
+    char buf[48];
+    c.toDecimalString(buf, sizeof(buf));
+    fprintf(f, "%d %s %s\n", depth, mv.c_str(), buf);
+    fclose(f);
+}
+
 // Serial CPU recursion down to the launch depth, then one GPU BFS per node.
 static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, HashPair hash,
                                  void *gpuBuffer, size_t bufferSize)
@@ -296,15 +357,29 @@ static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, HashPair
             HashPair ch = g_useTT ? updateHashPair(hash, side, moves[i].slot(), from, moves[i].to(), cap) : HashPair{};
             XQPos cp;
             storeWork(c, cp);
-            uint128 sub = perft_cpu_recurse(&cp, side ^ 1, depth - 1, ch, gpuBuffer, bufferSize);
+            uint128 sub;
+            bool atRoot = (depth == g_rootDepth);
+            std::string mvName = atRoot ? moveName(*pos, side, moves[i]) : std::string();
+            auto it = atRoot ? g_resumed.find(std::to_string(depth) + " " + mvName) : g_resumed.end();
+            if (it != g_resumed.end())
+            {
+                sub = it->second;   // checkpointed: also seed the host TT for the mirror twin
+                if (g_useTT && depth - 1 >= 2 && sub.hi == 0)
+                    losslessStore(hostLosslessTTs[depth - 1], canon(ch), sub.lo);
+            }
+            else
+            {
+                sub = perft_cpu_recurse(&cp, side ^ 1, depth - 1, ch, gpuBuffer, bufferSize);
+                if (atRoot) saveProgress(depth, mvName, sub);
+            }
             count += sub;
             // progress line for long runs: every subtree just below the root
-            if (depth == g_rootDepth && g_rootDepth >= 9)
+            if (atRoot && g_rootDepth >= 9)
             {
                 char buf[48];
                 sub.toDecimalString(buf, sizeof(buf));
-                printf("  [%8.1f s] root move %2d/%d %s: %s\n", g_iterTimer.sinceStart(), i + 1, n,
-                       moveName(*pos, side, moves[i]).c_str(), buf);
+                printf("  [%8.1f s] root move %2d/%d %s: %s%s\n", g_iterTimer.sinceStart(), i + 1, n,
+                       mvName.c_str(), buf, it != g_resumed.end() ? " (resumed)" : "");
                 fflush(stdout);
             }
         }
@@ -335,6 +410,7 @@ void perftLauncher(const XQPos *pos, int side, int depth, int launchDepth, bool 
     (void)launchDepth;
     HashPair rootHash = g_useTT ? computeHashPair(*pos, side) : HashPair{};
     g_rootDepth = depth;
+    loadProgress(depth);
     Timer timer;
     timer.start();
     uint128 result;

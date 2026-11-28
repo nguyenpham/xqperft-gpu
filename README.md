@@ -20,7 +20,8 @@ All 11 positions of the CPW page agree with the published node counts at every d
 | perft 8 | 8,737,663,095,907 | 2.5 s | |
 | perft 9 | 352,226,653,990,275 | 38 s | |
 | perft 10 | 14,187,549,274,751,861 | 801 s | = CPW, = NhatMinh |
-| perft 11 | *running* | | |
+| perft 11 | *running* | about 4.4 h expected | |
+| perft 12 | *queued, starts after perft 11* | about 3.5-4 days expected | needs 128-bit total (> 2^64) |
 
 Raw move generation (no transposition tables): about 175 G nodes/s (start perft 7).
 Times are with `-ld 7 -htt 10000`, depths 1..n computed in one run (the tables of a depth help the
@@ -31,6 +32,8 @@ next one). Comparison with NhatMinh and the deep run: see `docs/results.md`.
 ```
 xqperft_gpu [<fen>|startpos] <depth> [options]
   -from <d>     first depth (default 1; depths from..depth are printed)
+  -progress <f> checkpoint file: every finished root move is appended; on a restart
+                with the same file those root moves are read back, not searched again
   -divide       counts of every root move at the last depth
   -nott         no transposition tables (raw move generation)
   -dtt <MB>     device TT budget (default 95% of the free VRAM after the BFS buffer)
@@ -50,7 +53,9 @@ bin\xqperft_gpu.exe startpos 10 -ld 7 -htt 10000
 bin\xqperft_gpu.exe "r1ea1a3/4kh3/2h1e4/pHp1p1p1p/4c4/6P2/P1P2R2P/1CcC5/9/2EAKAE2 w - - 0 1" 8
 ```
 
-For depths >= 9 a progress line is printed after every root move.
+For depths >= 9 a progress line is printed after every root move. For runs of days use
+`-progress`: `runs/chain12.cmd` (start perft 12) can simply be run again after a stop or reboot
+and continues from the last finished root move (the time printed then covers only the new part).
 
 ## Build (Windows)
 
