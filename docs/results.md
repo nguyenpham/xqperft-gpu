@@ -1,0 +1,97 @@
+# Results: start position perft 1-11 (PhamPC, 2026-11-29)
+
+PC: RTX 5070 12 GB (Blackwell, sm_120, 48 SMs), Ryzen 9 9950X3D, 32 GB. Command:
+`bin\xqperft_gpu.exe startpos 11 -ld 7 -htt 10000` (depths 1..11 in one run, launch depth 7, 10 GB host tables).
+Full log: [run-start11.log](run-start11.log).
+
+## 1. xqperft-gpu
+
+| Depth | Nodes | Time | Nodes/s | CPW |
+|---|---:|---:|---:|---|
+| 7 | 217,154,523,878 | 0.15 s | 1.4 T | = |
+| 8 | 8,737,663,095,907 | 2.5 s | 3.5 T | = |
+| 9 | 352,226,653,990,275 | 37.9 s | 9.3 T | = |
+| 10 | 14,187,549,274,751,861 | 800.9 s (13.3 min) | 17.7 T | = |
+| **11** | **574,296,285,263,222,597** | **16,758 s (4 h 39 min)** | 34.3 T | not published |
+
+Depth 11 is new: the CPW page stops at 10. How much it can be trusted:
+
+* every published number (11 CPW positions to depth 9, the start position to 10) is matched by the same program,
+  with the same transposition tables, in the same run;
+* the 44 root moves below add up to the total, and every pair of mirror-image root moves (a0a1 / i0i1,
+  b0c2 / h0g2, ...) has exactly the same count;
+* not yet done: an independent check (another program, or this one with other Zobrist seeds). A TT collision
+  would change the total slightly; the 128-bit keys (64-bit index, 64-bit check per entry) make that very
+  unlikely, not impossible.
+
+Perft 11 / perft 10: 40.5x the nodes, 20.9x the time (the tables help more with depth). Perft 12 (~2.3e19 nodes)
+would take ~3.5-4 days at that rate; the owner decided not to run it. It is resumable (`-progress`,
+`runs/chain12.cmd`) if it is ever wanted.
+
+GPU stats of the depth-11 iteration: 461,076 GPU calls (subtrees of 7 plies), 1.79e12 leaf threads (leaf TT hits
+39.9 %), 9.05e10 BFS positions (TT hits 29.6 %), the leaf kernel 96 % of GPU time, peak BFS memory 1.27 GB, no
+out-of-memory fallback; host tables 47.0 % hits, 0.5 M entries.
+
+## 2. NhatMinh (CPU, multi-threaded with hash)
+
+NhatMinh's perft (scratch build with perft on, 28 threads, x86-64-bmi2), run on the same PC at the same time as
+the GPU run. It counts nodes, checks, captures and mates, so it does more work per node than xqperft-gpu.
+
+| Depth | NhatMinh, 28 threads | xqperft-gpu | GPU speed-up |
+|---|---:|---:|---:|
+| 7 | 5 s | 0.15 s | 33x |
+| 8 | 2 min 01 s | 2.5 s | 48x |
+| 9 | 57 min | 37.9 s | 90x |
+| 10 | running (the Mac needed 1 day 19 h) | 13.3 min | |
+
+NhatMinh's nodes, checks, captures and mates agree with CPW to depth 9. Its perft 10 is added when it ends.
+
+## 3. Perft 11 divide (root moves, Red)
+
+| # | Move | Nodes |
+|---:|---|---:|
+| 1 | e0e1 | 13,758,536,661,882,578 |
+| 2 | d0e1 | 13,294,050,711,931,763 |
+| 3 | f0e1 | 13,294,050,711,931,763 |
+| 4 | c0a2 | 11,854,870,612,630,393 |
+| 5 | c0e2 | 10,178,829,412,086,025 |
+| 6 | g0e2 | 10,178,829,412,086,025 |
+| 7 | g0i2 | 11,854,870,612,630,393 |
+| 8 | b0a2 | 11,815,219,315,249,103 |
+| 9 | b0c2 | 11,085,837,528,771,121 |
+| 10 | h0g2 | 11,085,837,528,771,121 |
+| 11 | h0i2 | 11,815,219,315,249,103 |
+| 12 | a0a1 | 27,635,296,727,113,152 |
+| 13 | a0a2 | 13,219,451,867,552,347 |
+| 14 | i0i1 | 27,635,296,727,113,152 |
+| 15 | i0i2 | 13,219,451,867,552,347 |
+| 16 | b2a2 | 9,662,974,668,783,910 |
+| 17 | b2c2 | 10,668,157,584,153,237 |
+| 18 | b2d2 | 16,660,685,541,086,847 |
+| 19 | b2e2 | 8,804,886,322,568,368 |
+| 20 | b2f2 | 15,267,429,157,245,503 |
+| 21 | b2g2 | 8,928,060,494,848,725 |
+| 22 | b2b1 | 15,776,311,331,351,810 |
+| 23 | b2b3 | 10,262,348,024,495,768 |
+| 24 | b2b4 | 16,257,879,460,807,102 |
+| 25 | b2b5 | 15,083,690,102,865,905 |
+| 26 | b2b6 | 9,301,536,356,962,226 |
+| 27 | b2b9 | 7,810,129,040,572,880 |
+| 28 | h2c2 | 8,928,060,494,848,725 |
+| 29 | h2d2 | 15,267,429,157,245,503 |
+| 30 | h2e2 | 8,804,886,322,568,368 |
+| 31 | h2f2 | 16,660,685,541,086,847 |
+| 32 | h2g2 | 10,668,157,584,153,237 |
+| 33 | h2i2 | 9,662,974,668,783,910 |
+| 34 | h2h1 | 15,776,311,331,351,810 |
+| 35 | h2h3 | 10,262,348,024,495,768 |
+| 36 | h2h4 | 16,257,879,460,807,102 |
+| 37 | h2h5 | 15,083,690,102,865,905 |
+| 38 | h2h6 | 9,301,536,356,962,226 |
+| 39 | h2h9 | 7,810,129,040,572,880 |
+| 40 | a3a4 | 15,992,389,741,502,885 |
+| 41 | c3c4 | 13,812,948,959,478,444 |
+| 42 | e3e4 | 13,791,782,677,224,991 |
+| 43 | g3g4 | 13,812,948,959,478,444 |
+| 44 | i3i4 | 15,992,389,741,502,885 |
+| | **total** | **574,296,285,263,222,597** |

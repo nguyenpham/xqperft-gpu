@@ -20,7 +20,7 @@ All 11 positions of the CPW page agree with the published node counts at every d
 | perft 8 | 8,737,663,095,907 | 2.5 s | |
 | perft 9 | 352,226,653,990,275 | 38 s | |
 | perft 10 | 14,187,549,274,751,861 | 801 s | = CPW, = NhatMinh |
-| perft 11 | *running* | about 4.4 h expected | |
+| perft 11 | **574,296,285,263,222,597** | 16,758 s (4 h 39 min) | new (CPW stops at 10); root moves add up, mirror pairs equal |
 | perft 12 | not run (about 3.5-4 days on this GPU; the owner chose not to) | | `runs/chain12.cmd` + `-progress` make it resumable if run later |
 
 Raw move generation (no transposition tables): about 175 G nodes/s (start perft 7).
