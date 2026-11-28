@@ -4,3 +4,5 @@ bin/
 *.o
 *.log
 runs/*.tmp
+runs/*.err
+runs/*.progress
