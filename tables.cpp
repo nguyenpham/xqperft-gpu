@@ -174,4 +174,29 @@ void initTables()
                 }
             }
         }
+
+    // king zone tables (perft2Null)
+    for (int k = 0; k < 90; k++)
+    {
+        BB z = t.kingT[k];
+        bbSet(z, k);
+        t.zone[k] = z;
+        uint16 rows = 0, cols = 0;
+        for (int q = 0; q < 90; q++)
+        {
+            bool in = q < 45 ? ((z.lo >> q) & 1) : ((z.hi >> (q - 45)) & 1);
+            if (in) { rows |= 1 << (q / 9); cols |= 1 << (q % 9); }
+        }
+        t.zoneRows[k] = rows;
+        t.zoneCols[k] = cols;
+        for (int q = 0; q < 90; q++)
+        {
+            if (((rows >> (q / 9)) & 1) || ((cols >> (q % 9)) & 1)) bbSet(t.zoneLines[k], q);
+            BB hall = {0, 0};
+            for (int d = 0; d < 4; d++) { hall.lo |= t.horseT[q][d].lo; hall.hi |= t.horseT[q][d].hi; }
+            if ((hall.lo & z.lo) | (hall.hi & z.hi)) bbSet(t.horseZone[k], q);
+            for (int sd = 0; sd < 2; sd++)
+                if ((t.pawnT[sd][q].lo & z.lo) | (t.pawnT[sd][q].hi & z.hi)) bbSet(t.pawnZone[sd][k], q);
+        }
+    }
 }

@@ -235,6 +235,9 @@ __global__ void generate_moves_kernel(const XQPos *positions, CMove *generatedMo
 template <int childSide>
 __device__ __forceinline__ int fusedCountChildren(const XQWork &w)
 {
+#if USE_NULL_LEAF
+    return perft2Null<childSide>(w);
+#endif
     CMove childMoves[MAX_MOVES];
     int n = generateMoves<childSide>(w, childMoves);
     __builtin_assume(n >= 0 && n <= MAX_MOVES);
@@ -409,6 +412,9 @@ bool g_dbgNoDedup = false, g_dbgNoLeafTT = false, g_dbgNoBfsTT = false;
 size_t g_lastBfsPeakMemory = 0;
 bool g_lastBfsOom = false;
 int g_lastLeafCount = 0;
+double g_leafKernelSeconds = 0;     // VERBOSE: time spent in the leaf kernels
+static cudaEvent_t g_ev0, g_ev1;
+static bool g_evInit = false;
 
 // colour-dispatching launch helpers
 #define LAUNCH2(kernel, useTT, side, grid, ...) \
@@ -551,6 +557,10 @@ uint64 perft_gpu_host_bfs(const XQPos *pos, int rootSide, int depth, void *gpuBu
     if (g_useTT && !g_dbgNoLeafTT && HASH_IN_LEAF_KERNEL && use2LevelLeaf && leafRemDepth >= 2 && leafRemDepth < MAX_TT_DEPTH)
         leafTT = deviceTTs[leafRemDepth];
 
+#if VERBOSE_LOGGING
+    if (!g_evInit) { cudaEventCreate(&g_ev0); cudaEventCreate(&g_ev1); g_evInit = true; }
+    cudaEventRecord(g_ev0);
+#endif
     if (currentCount > 0)
     {
         int nBlocks = (currentCount - 1) / BLOCK_SIZE + 1;
@@ -573,7 +583,17 @@ uint64 perft_gpu_host_bfs(const XQPos *pos, int rootSide, int depth, void *gpuBu
                         d_prevBoards, d_indices, d_moves, d_perftCounter, nullptr, currentCount);
         }
     }
+#if VERBOSE_LOGGING
+    cudaEventRecord(g_ev1);
+#endif
     cudaError_t kerr = cudaDeviceSynchronize();
+#if VERBOSE_LOGGING
+    {
+        float ms = 0;
+        cudaEventElapsedTime(&ms, g_ev0, g_ev1);
+        g_leafKernelSeconds += ms / 1000.0;
+    }
+#endif
     if (kerr != cudaSuccess)
     {
         fprintf(stderr, "CUDA error: %s\n", cudaGetErrorString(kerr));

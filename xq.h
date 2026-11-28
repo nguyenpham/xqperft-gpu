@@ -118,7 +118,7 @@ static_assert(sizeof(CMove) == 2, "CMove must be 2 bytes");
 // 2x4 elephant + 2x4 advisor + 4 king + 5x3 pawn = 119.
 #define MAX_MOVES 128
 
-struct BB { uint64 lo, hi; };
+struct alignas(16) BB { uint64 lo, hi; };   // 16-byte aligned: loaded as one vector on the GPU
 
 struct XQWork
 {
@@ -154,6 +154,13 @@ struct XQTables
     uint8  horseLeg[90][4];       // leg square for horseT[s][d], SQ_DUMMY if no target
     uint8  elephantEye[90][4];    // eye square for elephantT[s][d], SQ_DUMMY if no target
     uint8  horseLegFor[90][90];   // [horse][king]: leg square if the horse can reach king, else SQ_NONE
+    // king zone tables for the null-move reuse of the fused leaf (perft2Null), per king square k:
+    BB     zone[90];              // k and the squares the king can step to
+    BB     zoneLines[90];         // full ranks and files through the zone squares
+    BB     horseZone[90];         // squares from which a horse can reach a zone square (legs ignored)
+    BB     pawnZone[2][90];       // [pawn side][k]: squares from which that side's pawn attacks a zone square
+    uint16 zoneRows[90];          // 10-bit mask of the zone's ranks
+    uint16 zoneCols[90];          // 9-bit mask of the zone's files
 };
 
 extern XQTables h_tables;                 // host copy
@@ -676,7 +683,7 @@ XQ_HD FI BB elephantTargets(const XQWork &w, int s)
 }
 
 // -------------------------------------------------------------------------
-// Legal move generation into a sink: sink(slot, to) is called once per legal
+// Legal move generation into a sink: sink(slot, from, to) is called once per legal
 // move. Shared by move list generation (BFS, CPU) and the fused leaf kernel.
 // -------------------------------------------------------------------------
 template <int side, typename Sink>
@@ -687,13 +694,13 @@ XQ_HD FI void emitBB(const XQWork &w, int slot, int from, uint64 lo, uint64 hi,
     {
         int to = lsb64(lo);
         lo &= lo - 1;
-        if (!exact || legalExact<side>(w, from, to, isKing)) sink(slot, to);
+        if (!exact || legalExact<side>(w, from, to, isKing)) sink(slot, from, to);
     }
     while (hi)
     {
         int to = lsb64(hi) + 45;
         hi &= hi - 1;
-        if (!exact || legalExact<side>(w, from, to, isKing)) sink(slot, to);
+        if (!exact || legalExact<side>(w, from, to, isKing)) sink(slot, from, to);
     }
 }
 
@@ -706,13 +713,13 @@ XQ_HD FI void emitLine(const XQWork &w, int slot, int from, int r, int c,
     {
         int to = base + lsb32(rankM);
         rankM &= rankM - 1;
-        if (!exact || legalExact<side>(w, from, to, false)) sink(slot, to);
+        if (!exact || legalExact<side>(w, from, to, false)) sink(slot, from, to);
     }
     while (fileM)
     {
         int to = lsb32(fileM) * 9 + c;
         fileM &= fileM - 1;
-        if (!exact || legalExact<side>(w, from, to, false)) sink(slot, to);
+        if (!exact || legalExact<side>(w, from, to, false)) sink(slot, from, to);
     }
 }
 
@@ -792,7 +799,7 @@ XQ_HD FI int countLegal(const XQWork &w)
     uint64 aLo = ~ownLo & ~ki.fLo, aHi = ~ownHi & ~ki.fHi;
 
     int n = 0;
-    struct Counter { int *n; XQ_HD FI void operator()(int, int) { (*n)++; } } cnt{&n};
+    struct Counter { int *n; XQ_HD FI void operator()(int, int, int) { (*n)++; } } cnt{&n};
 
     {
         int s = slotSq(w.w, OWN);
@@ -845,7 +852,7 @@ XQ_HD FI int countLegal(const XQWork &w)
 struct ListSink
 {
     CMove *out; int n;
-    XQ_HD FI void operator()(int slot, int to) { out[n++] = CMove(slot, to); }
+    XQ_HD FI void operator()(int slot, int, int to) { out[n++] = CMove(slot, to); }
 };
 template <int side>
 XQ_HD FI int generateMoves(const XQWork &w, CMove *out)
@@ -867,4 +874,121 @@ XQ_HD FI int generateMovesC(const XQWork &w, int side, CMove *out)
 XQ_HD FI int makeMoveC(XQWork &w, int side, CMove m)
 {
     return side == RED ? makeMove<RED>(w, m.slot(), m.to()) : makeMove<BLACK>(w, m.slot(), m.to());
+}
+
+// -------------------------------------------------------------------------
+// perft(2) with null-move reuse (fused leaf kernel).
+//
+// perft2(P) = sum over X's legal moves m of N(P+m), N = legal move count of
+// Y = X^1. For a "harmless" m, N(P+m) == N(P with X passing) =: N0, so it is
+// counted once and multiplied. m is harmful (counted exactly) if it
+//   * captures, or is a king move;
+//   * starts or ends on a square of H:
+//       - a Y rook segment (its rays up to and including the first piece),
+//         a Y cannon segment (rays up to and including the second piece),
+//         a Y horse leg, a Y elephant eye        (Y's pseudo moves change),
+//       - Y's king zone Z (king square + squares it can step to),
+//       - a full rank/file through Z holding an X rook, X cannon or (file)
+//         the X king                 (checks, pins, screens, king safety),
+//       - the leg of an X horse aimed at a zone square;
+//   * is an X horse/pawn move whose from- or to-square can attack Z, or an
+//     X rook/cannon move from or to a rank/file through Z (new or lost attacks).
+// Otherwise no Y pseudo move and no attack on Y's king zone changes.
+// P is legal with X to move, so Y is not in check and N0 is well defined.
+// -------------------------------------------------------------------------
+template <int X>
+XQ_HD FI int perft2Null(const XQWork &w)
+{
+    constexpr int Y = X ^ 1;
+    constexpr int YO = Y * 16, XO = X * 16;
+    const int yk = slotSq(w.w, YO);
+    BB H = TBB(zone[yk]);
+    const uint32 zRows = T16(zoneRows[yk]), zCols = T16(zoneCols[yk]);
+    const BB Z = H;
+
+    // Y sliders
+#pragma unroll
+    for (int i = 7; i <= 10; i++)
+    {
+        int s = slotSq(w.w, YO + i);
+        if (s == SQ_NONE) continue;
+        int r = sqRow(s), c = s - 9 * r;
+        uint32 ro = rankBits(w.occLo, w.occHi, r);
+        uint32 co = fileBits(w.occCLo, w.occCHi, c);
+        uint32 rm = T16(rookRank[c][ro]), fm = T16(rookFile[r][co]);
+        if (i >= 9) { rm |= T16(cannonAtkRank[c][ro]); fm |= T16(cannonAtkFile[r][co]); }
+        addRankMask(rm, r, H.lo, H.hi);
+        addFileMaskR(fm, c, H.lo, H.hi);
+    }
+    // Y horse legs, Y elephant eyes (SQ_DUMMY sets hi bit 45: never tested)
+#pragma unroll
+    for (int i = 3; i <= 6; i++)
+    {
+        int s = slotSq(w.w, YO + i);
+        if (s == SQ_NONE) continue;
+#pragma unroll
+        for (int d = 0; d < 4; d++)
+        {
+            int q = (i >= 5) ? T8(horseLeg[s][d]) : T8(elephantEye[s][d]);
+            uint64 lo, hi; rmBit(q, lo, hi);
+            H.lo |= lo; H.hi |= hi;
+        }
+    }
+    // X king / rooks / cannons on lines through the zone; X horse legs toward the zone
+#pragma unroll
+    for (int i = 0; i <= 10; i++)
+    {
+        if (i != 0 && i < 5) continue;
+        int s = slotSq(w.w, XO + i);
+        if (s == SQ_NONE) continue;
+        int r = sqRow(s), c = s - 9 * r;
+        if (i >= 7 || i == 0)
+        {
+            if ((zCols >> c) & 1) addFileMaskR(1023, c, H.lo, H.hi);
+            if (i != 0 && ((zRows >> r) & 1)) addRankMask(511, r, H.lo, H.hi);
+        }
+        else    // horses
+        {
+#pragma unroll
+            for (int d = 0; d < 4; d++)
+            {
+                BB t = TBB(horseT[s][d]);
+                if ((t.lo & Z.lo) | (t.hi & Z.hi))
+                {
+                    uint64 lo, hi; rmBit(T8(horseLeg[s][d]), lo, hi);
+                    H.lo |= lo; H.hi |= hi;
+                }
+            }
+        }
+    }
+
+    struct NullSink
+    {
+        const XQWork *w;
+        BB H, ZL, HZ, PZ;
+        CMove *harm;
+        int nHarm, nHarmless;
+        XQ_HD FI void operator()(int slot, int from, int to)
+        {
+            int t = slotType(slot);
+            bool harmful = (t == KING) || rmTest(w->occLo, w->occHi, to) ||
+                           rmTest(H.lo, H.hi, from) || rmTest(H.lo, H.hi, to);
+            if (t == HORSE) harmful |= (rmTest(HZ.lo, HZ.hi, from) | rmTest(HZ.lo, HZ.hi, to)) != 0;
+            if (t == PAWN) harmful |= (rmTest(PZ.lo, PZ.hi, from) | rmTest(PZ.lo, PZ.hi, to)) != 0;
+            if (t == ROOK || t == CANNON) harmful |= (rmTest(ZL.lo, ZL.hi, from) | rmTest(ZL.lo, ZL.hi, to)) != 0;
+            if (harmful) harm[nHarm++] = CMove(slot, to);
+            else nHarmless++;
+        }
+    };
+    CMove harm[MAX_MOVES];
+    NullSink sink{&w, H, TBB(zoneLines[yk]), TBB(horseZone[yk]), TBB(pawnZone[X][yk]), harm, 0, 0};
+    generateLegal<X>(w, sink);
+    int total = sink.nHarmless ? sink.nHarmless * countLegal<Y>(w) : 0;
+    for (int i = 0; i < sink.nHarm; i++)
+    {
+        XQWork c = w;
+        makeMove<X>(c, harm[i].slot(), harm[i].to());
+        total += countLegal<Y>(c);
+    }
+    return total;
 }

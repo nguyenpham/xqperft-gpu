@@ -4,9 +4,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static bool g_null = false;
 template <int side>
 static uint64 perft(const XQWork &w, int depth)
 {
+    if (depth == 2 && g_null) return (uint64)perft2Null<side>(w);
     if (depth == 1) {
         int n = countLegal<side>(w);
         CMove ml[MAX_MOVES];
@@ -44,6 +46,7 @@ static const T tests[] = {
 int main(int argc, char **argv)
 {
     int maxD = argc > 1 ? atoi(argv[1]) : 5;
+    g_null = argc > 2 && argv[2][0] == 'n';
     initTables();
     int bad = 0;
     for (auto &t : tests) {

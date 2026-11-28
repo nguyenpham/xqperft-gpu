@@ -31,6 +31,7 @@ double g_leafTTFraction = 0.40;  // share of the device TT budget for the remain
 TTTable deviceTTs[MAX_TT_DEPTH];
 LosslessTT hostLosslessTTs[MAX_TT_DEPTH];
 
+extern double g_leafKernelSeconds;   // perft_kernels.cu
 static uint64 g_oomFallbackCount = 0;
 static uint64 g_gpuCallCount = 0;
 static double g_gpuCallTotalTime = 0.0;
@@ -181,6 +182,7 @@ void resetCallStats()
     g_oomFallbackCount = 0;
     g_gpuCallCount = 0;
     g_gpuCallTotalTime = 0;
+    g_leafKernelSeconds = 0;
     g_hostTTHits = g_hostTTMisses = 0;
     g_iterPeakBfsMemory = 0;
     g_iterTimer.start();
@@ -189,6 +191,7 @@ void resetCallStats()
 uint64 getOomFallbackCount() { return g_oomFallbackCount; }
 
 void readGpuStats(unsigned long long out[4], bool reset);
+extern double g_leafKernelSeconds;
 
 void printTTStats()
 {
@@ -202,8 +205,8 @@ void printTTStats()
                    st[0], st[0] ? 100.0 * st[1] / st[0] : 0.0, st[2], st[2] ? 100.0 * st[3] / st[2] : 0.0);
     }
     if (g_gpuCallCount)
-        printf("  GPU calls: %llu, GPU time %.2f s, peak BFS memory %llu MB, OOM fallbacks %llu\n",
-               (unsigned long long)g_gpuCallCount, g_gpuCallTotalTime,
+        printf("  GPU calls: %llu, GPU time %.2f s (leaf kernel %.2f s), peak BFS memory %llu MB, OOM fallbacks %llu\n",
+               (unsigned long long)g_gpuCallCount, g_gpuCallTotalTime, g_leafKernelSeconds,
                (unsigned long long)(g_iterPeakBfsMemory >> 20), (unsigned long long)g_oomFallbackCount);
     uint64 probes = g_hostTTHits + g_hostTTMisses;
     if (probes)
