@@ -1,0 +1,255 @@
+xqperft-gpu  FEN: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+  9  r h e a k a e h r
+  8  . . . . . . . . .
+  7  . c . . . . . c .
+  6  p . p . p . p . p
+  5  . . . . . . . . .
+  4  . . . . . . . . .
+  3  P . P . P . P . P
+  2  . C . . . . . C .
+  1  . . . . . . . . .
+  0  R H E A K A E H R
+     a b c d e f g h i    Red to move
+GPU 0: NVIDIA GeForce RTX 5070, 48 SMs, sm_120, memory total 12199 MB, free 11035 MB
+BFS buffer: 3659 MB
+Branching factor 42.6, launch depth 7, TT on
+Device TT budget: 7004 MB
+Device TT[2]: 128 M entries (2048 MB)
+Device TT[3]: 64 M entries (1024 MB)
+Device TT[4]: 64 M entries (1024 MB)
+Device TT[5]: 64 M entries (1024 MB)
+Device TT[6]: 64 M entries (1024 MB)
+Host TT[7] (lossless): 256 M entries (7168 MB)
+Host TT[8] (lossless): 8 M entries (224 MB)
+Host TT[9] (lossless): 1 M entries (28 MB)
+Host TT[10] (lossless): 1 M entries (28 MB)
+Host TT[11] (lossless): 1 M entries (28 MB)
+
+Perft(01): 44, time: 0.000 s, 6.7 M nodes/s
+  GPU calls: 1, GPU time 0.00 s (leaf kernel 0.00 s), peak BFS memory 0 MB, OOM fallbacks 0
+  Host TT[7]: 0 / 268435456 entries (0.0%)
+  Host TT[8]: 0 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+Perft(02): 1920, time: 0.000 s, 4.9 M nodes/s
+  GPU calls: 1, GPU time 0.00 s (leaf kernel 0.00 s), peak BFS memory 0 MB, OOM fallbacks 0
+  Host TT: 0 hits / 1 probes (0.0%)
+  Host TT[7]: 0 / 268435456 entries (0.0%)
+  Host TT[8]: 0 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+Perft(03): 79666, time: 0.000 s, 196.5 M nodes/s
+  GPU: 44 leaf threads (TT[2] hits 0.0%), 0 BFS positions (TT hits 0.0%)
+  GPU calls: 1, GPU time 0.00 s (leaf kernel 0.00 s), peak BFS memory 0 MB, OOM fallbacks 0
+  Host TT: 0 hits / 1 probes (0.0%)
+  Host TT[7]: 0 / 268435456 entries (0.0%)
+  Host TT[8]: 0 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+Perft(04): 3290240, time: 0.002 s, 1.9 G nodes/s
+  GPU: 1004 leaf threads (TT[2] hits 0.0%), 44 BFS positions (TT hits 0.0%)
+  GPU calls: 1, GPU time 0.00 s (leaf kernel 0.00 s), peak BFS memory 0 MB, OOM fallbacks 0
+  Host TT: 0 hits / 1 probes (0.0%)
+  Host TT[7]: 0 / 268435456 entries (0.0%)
+  Host TT[8]: 0 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+Perft(05): 133312995, time: 0.001 s, 135.6 G nodes/s
+  GPU: 40539 leaf threads (TT[2] hits 14.3%), 1048 BFS positions (TT hits 0.0%)
+  GPU calls: 1, GPU time 0.00 s (leaf kernel 0.00 s), peak BFS memory 1 MB, OOM fallbacks 0
+  Host TT: 0 hits / 1 probes (0.0%)
+  Host TT[7]: 0 / 268435456 entries (0.0%)
+  Host TT[8]: 0 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+Perft(06): 5392831844, time: 0.009 s, 591.5 G nodes/s
+  GPU: 921998 leaf threads (TT[2] hits 28.5%), 41500 BFS positions (TT hits 0.0%)
+  GPU calls: 1, GPU time 0.01 s (leaf kernel 0.01 s), peak BFS memory 18 MB, OOM fallbacks 0
+  Host TT: 0 hits / 1 probes (0.0%)
+  Host TT[7]: 0 / 268435456 entries (0.0%)
+  Host TT[8]: 0 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+Perft(07): 217154523878, time: 0.153 s, 1.4 T nodes/s
+  GPU: 20516677 leaf threads (TT[2] hits 61.4%), 961541 BFS positions (TT hits 0.2%)
+  GPU calls: 1, GPU time 0.15 s (leaf kernel 0.15 s), peak BFS memory 394 MB, OOM fallbacks 0
+  Host TT: 0 hits / 1 probes (0.0%)
+  Host TT[7]: 1 / 268435456 entries (0.0%)
+  Host TT[8]: 0 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+Perft(08): 8737663095907, time: 2.495 s, 3.5 T nodes/s
+  GPU: 299691464 leaf threads (TT[2] hits 60.3%), 20758508 BFS positions (TT hits 33.4%)
+  GPU calls: 23, GPU time 2.50 s (leaf kernel 2.43 s), peak BFS memory 756 MB, OOM fallbacks 0
+  Host TT: 21 hits / 45 probes (46.7%)
+  Host TT[7]: 24 / 268435456 entries (0.0%)
+  Host TT[8]: 1 / 8388608 entries (0.0%)
+  Host TT[9]: 0 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+  [     2.2 s] root move  1/44 e0e1: 8751556492362
+  [     6.9 s] root move  2/44 d0e1: 8412031378098
+  [     6.9 s] root move  3/44 f0e1: 8412031378098
+  [    10.6 s] root move  4/44 c0a2: 7436162243282
+  [    13.6 s] root move  5/44 c0e2: 6445694289599
+  [    13.6 s] root move  6/44 g0e2: 6445694289599
+  [    13.6 s] root move  7/44 g0i2: 7436162243282
+  [    16.5 s] root move  8/44 b0a2: 7390169443178
+  [    19.0 s] root move  9/44 b0c2: 6902506553576
+  [    19.0 s] root move 10/44 h0g2: 6902506553576
+  [    19.0 s] root move 11/44 h0i2: 7390169443178
+  [    23.9 s] root move 12/44 a0a1: 15469711889279
+  [    26.3 s] root move 13/44 a0a2: 7953215355743
+  [    26.3 s] root move 14/44 i0i1: 15469711889279
+  [    26.3 s] root move 15/44 i0i2: 7953215355743
+  [    27.8 s] root move 16/44 b2a2: 6176643875010
+  [    28.6 s] root move 17/44 b2c2: 6699338332656
+  [    30.0 s] root move 18/44 b2d2: 9915401145206
+  [    30.6 s] root move 19/44 b2e2: 5599696583555
+  [    31.9 s] root move 20/44 b2f2: 9127497861699
+  [    32.6 s] root move 21/44 b2g2: 5618887120640
+  [    33.7 s] root move 22/44 b2b1: 9695280675748
+  [    34.2 s] root move 23/44 b2b3: 6486369053974
+  [    35.0 s] root move 24/44 b2b4: 9855561106453
+  [    35.8 s] root move 25/44 b2b5: 9182065299158
+  [    36.2 s] root move 26/44 b2b6: 5905792509987
+  [    37.1 s] root move 27/44 b2b9: 5007645496644
+  [    37.1 s] root move 28/44 h2c2: 5618887120640
+  [    37.1 s] root move 29/44 h2d2: 9127497861699
+  [    37.1 s] root move 30/44 h2e2: 5599696583555
+  [    37.1 s] root move 31/44 h2f2: 9915401145206
+  [    37.1 s] root move 32/44 h2g2: 6699338332656
+  [    37.1 s] root move 33/44 h2i2: 6176643875010
+  [    37.1 s] root move 34/44 h2h1: 9695280675748
+  [    37.1 s] root move 35/44 h2h3: 6486369053974
+  [    37.1 s] root move 36/44 h2h4: 9855561106453
+  [    37.1 s] root move 37/44 h2h5: 9182065299158
+  [    37.1 s] root move 38/44 h2h6: 5905792509987
+  [    37.1 s] root move 39/44 h2h9: 5007645496644
+  [    37.5 s] root move 40/44 a3a4: 9620898318331
+  [    37.8 s] root move 41/44 c3c4: 8560165716320
+  [    37.9 s] root move 42/44 e3e4: 8553629001641
+  [    37.9 s] root move 43/44 g3g4: 8560165716320
+  [    37.9 s] root move 44/44 i3i4: 9620898318331
+Perft(09): 352226653990275, time: 37.873 s, 9.3 T nodes/s
+  GPU: 4497749348 leaf threads (TT[2] hits 51.0%), 312632153 BFS positions (TT hits 36.4%)
+  GPU calls: 962, GPU time 37.72 s (leaf kernel 36.54 s), peak BFS memory 769 MB, OOM fallbacks 0
+  Host TT: 63 hits / 1049 probes (6.0%)
+  Host TT[7]: 986 / 268435456 entries (0.0%)
+  Host TT[8]: 24 / 8388608 entries (0.0%)
+  Host TT[9]: 1 / 1048576 entries (0.0%)
+  Host TT[10]: 0 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+  [    39.4 s] root move  1/44 e0e1: 350427350114204
+  [   119.6 s] root move  2/44 d0e1: 338646592370399
+  [   119.6 s] root move  3/44 f0e1: 338646592370399
+  [   184.3 s] root move  4/44 c0a2: 299518512995609
+  [   238.7 s] root move  5/44 c0e2: 257609743300191
+  [   238.7 s] root move  6/44 g0e2: 257609743300191
+  [   238.7 s] root move  7/44 g0i2: 299518512995609
+  [   296.7 s] root move  8/44 b0a2: 297883191625337
+  [   349.3 s] root move  9/44 b0c2: 275335843596915
+  [   349.3 s] root move 10/44 h0g2: 275335843596915
+  [   349.3 s] root move 11/44 h0i2: 297883191625337
+  [   459.3 s] root move 12/44 a0a1: 621663888104065
+  [   515.6 s] root move 13/44 a0a2: 319102970182895
+  [   515.6 s] root move 14/44 i0i1: 621663888104065
+  [   515.6 s] root move 15/44 i0i2: 319102970182895
+  [   546.3 s] root move 16/44 b2a2: 255933838283811
+  [   566.0 s] root move 17/44 b2c2: 276369467710887
+  [   600.5 s] root move 18/44 b2d2: 406354728673286
+  [   617.2 s] root move 19/44 b2e2: 228903354513366
+  [   648.6 s] root move 20/44 b2f2: 373319794772730
+  [   666.5 s] root move 21/44 b2g2: 230928822393980
+  [   691.6 s] root move 22/44 b2b1: 395687975861524
+  [   703.8 s] root move 23/44 b2b3: 258258200019378
+  [   726.6 s] root move 24/44 b2b4: 390894676040058
+  [   749.2 s] root move 25/44 b2b5: 361747075462703
+  [   758.2 s] root move 26/44 b2b6: 230016470079336
+  [   781.6 s] root move 27/44 b2b9: 198962840907012
+  [   781.6 s] root move 28/44 h2c2: 230928822393980
+  [   781.6 s] root move 29/44 h2d2: 373319794772730
+  [   781.6 s] root move 30/44 h2e2: 228903354513366
+  [   781.6 s] root move 31/44 h2f2: 406354728673286
+  [   781.6 s] root move 32/44 h2g2: 276369467710887
+  [   781.6 s] root move 33/44 h2i2: 255933838283811
+  [   781.6 s] root move 34/44 h2h1: 395687975861524
+  [   781.6 s] root move 35/44 h2h3: 258258200019378
+  [   781.6 s] root move 36/44 h2h4: 390894676040058
+  [   781.6 s] root move 37/44 h2h5: 361747075462703
+  [   781.6 s] root move 38/44 h2h6: 230016470079336
+  [   781.6 s] root move 39/44 h2h9: 198962840907012
+  [   793.1 s] root move 40/44 a3a4: 387481326856617
+  [   798.8 s] root move 41/44 c3c4: 342888834112320
+  [   800.9 s] root move 42/44 e3e4: 342105628912819
+  [   800.9 s] root move 43/44 g3g4: 342888834112320
+  [   800.9 s] root move 44/44 i3i4: 387481326856617
+Perft(10): 14187549274751861, time: 800.941 s, 17.7 T nodes/s
+  GPU: 87050017376 leaf threads (TT[2] hits 44.8%), 4730767347 BFS positions (TT hits 32.2%)
+  GPU calls: 21161, GPU time 800.75 s (leaf kernel 778.36 s), peak BFS memory 874 MB, OOM fallbacks 0
+  Host TT: 18824 hits / 40971 probes (45.9%)
+  Host TT[7]: 22147 / 268435456 entries (0.0%)
+  Host TT[8]: 986 / 8388608 entries (0.0%)
+  Host TT[9]: 24 / 1048576 entries (0.0%)
+  Host TT[10]: 1 / 1048576 entries (0.0%)
+  Host TT[11]: 0 / 1048576 entries (0.0%)
+  [   712.1 s] root move  1/44 e0e1: 13758536661882578
+  [  2330.2 s] root move  2/44 d0e1: 13294050711931763
+  [  2330.2 s] root move  3/44 f0e1: 13294050711931763
+  [  3637.6 s] root move  4/44 c0a2: 11854870612630393
+  [  4717.9 s] root move  5/44 c0e2: 10178829412086025
+  [  4717.9 s] root move  6/44 g0e2: 10178829412086025
+  [  4717.9 s] root move  7/44 g0i2: 11854870612630393
+  [  5839.9 s] root move  8/44 b0a2: 11815219315249103
+  [  6871.5 s] root move  9/44 b0c2: 11085837528771121
+  [  6871.5 s] root move 10/44 h0g2: 11085837528771121
+  [  6871.5 s] root move 11/44 h0i2: 11815219315249103
+  [  9733.5 s] root move 12/44 a0a1: 27635296727113152
+  [ 10881.8 s] root move 13/44 a0a2: 13219451867552347
+  [ 10881.8 s] root move 14/44 i0i1: 27635296727113152
+  [ 10881.8 s] root move 15/44 i0i2: 13219451867552347
+  [ 11544.8 s] root move 16/44 b2a2: 9662974668783910
+  [ 11974.5 s] root move 17/44 b2c2: 10668157584153237
+  [ 12712.7 s] root move 18/44 b2d2: 16660685541086847
+  [ 13047.9 s] root move 19/44 b2e2: 8804886322568368
+  [ 13720.4 s] root move 20/44 b2f2: 15267429157245503
+  [ 14108.1 s] root move 21/44 b2g2: 8928060494848725
+  [ 14630.3 s] root move 22/44 b2b1: 15776311331351810
+  [ 14884.5 s] root move 23/44 b2b3: 10262348024495768
+  [ 15305.2 s] root move 24/44 b2b4: 16257879460807102
+  [ 15724.3 s] root move 25/44 b2b5: 15083690102865905
+  [ 15901.6 s] root move 26/44 b2b6: 9301536356962226
+  [ 16345.1 s] root move 27/44 b2b9: 7810129040572880
+  [ 16345.2 s] root move 28/44 h2c2: 8928060494848725
+  [ 16345.2 s] root move 29/44 h2d2: 15267429157245503
+  [ 16345.2 s] root move 30/44 h2e2: 8804886322568368
+  [ 16345.2 s] root move 31/44 h2f2: 16660685541086847
+  [ 16345.2 s] root move 32/44 h2g2: 10668157584153237
+  [ 16345.2 s] root move 33/44 h2i2: 9662974668783910
+  [ 16345.2 s] root move 34/44 h2h1: 15776311331351810
+  [ 16345.2 s] root move 35/44 h2h3: 10262348024495768
+  [ 16345.2 s] root move 36/44 h2h4: 16257879460807102
+  [ 16345.2 s] root move 37/44 h2h5: 15083690102865905
+  [ 16345.2 s] root move 38/44 h2h6: 9301536356962226
+  [ 16345.2 s] root move 39/44 h2h9: 7810129040572880
+  [ 16600.5 s] root move 40/44 a3a4: 15992389741502885
+  [ 16718.7 s] root move 41/44 c3c4: 13812948959478444
+  [ 16758.3 s] root move 42/44 e3e4: 13791782677224991
+  [ 16758.3 s] root move 43/44 g3g4: 13812948959478444
+  [ 16758.3 s] root move 44/44 i3i4: 15992389741502885
+Perft(11): 574296285263222597, time: 16758.302 s, 34.3 T nodes/s
+  GPU: 1785686404431 leaf threads (TT[2] hits 39.9%), 90507618836 BFS positions (TT hits 29.6%)
+  GPU calls: 461076, GPU time 16757.47 s (leaf kernel 16118.29 s), peak BFS memory 1271 MB, OOM fallbacks 0
+  Host TT: 428465 hits / 911688 probes (47.0%)
+  Host TT[7]: 483223 / 268435456 entries (0.2%)
+  Host TT[8]: 22147 / 8388608 entries (0.3%)
+  Host TT[9]: 986 / 1048576 entries (0.1%)
+  Host TT[10]: 24 / 1048576 entries (0.0%)
+  Host TT[11]: 1 / 1048576 entries (0.0%)
