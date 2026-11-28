@@ -37,9 +37,11 @@
 //          an enemy horse's leg next to our king, or
 //      (c) it lands between our king and an enemy cannon that has nothing
 //          in between (it would become the cannon's screen).
-//    (a) and (b) get an exact test, (c) is a square mask; every other move is
-//    counted with popcount. In check, every pseudo-legal move gets the exact
-//    test.
+//    (b) gets an exact test, (c) is a square mask; every other move is
+//    counted with popcount. King moves (a) are checked against a bitboard of
+//    the enemy attacks on our palace, computed once with our king removed from
+//    the occupancy (KingInfo::p). In check, every pseudo-legal non-king move
+//    gets the exact test.
 //
 // Perft counts legal moves (no repetition / perpetual-check rules, as in
 // every published xiangqi perft). Facing kings ("flying general") is illegal.
@@ -138,6 +140,8 @@ struct XQTables
     uint16 cannonRank[9][512];    // [col][occ] -> quiet cols (empty, before screen) | capture col (after screen)
     uint16 rookFile[10][1024];    // [row][10-bit file occupancy] -> reachable rows
     uint16 cannonFile[10][1024];
+    uint16 cannonAtkRank[9][512]; // [col][occ] -> squares a cannon attacks: after the screen up to and incl. the next piece
+    uint16 cannonAtkFile[10][1024];
     uint16 between9[9][9];        // cols strictly between a and b
     uint16 between10[10][10];     // rows strictly between a and b
     BB     spreadFile[1024];      // 10-bit row mask -> row-major bitboard of file a
@@ -472,6 +476,7 @@ struct KingInfo
     uint64 sLo, sHi;            // sensitive from-squares
     uint64 fLo, fHi;            // forbidden to-squares (row-major)
     uint64 fCLo, fCHi;          // forbidden to-squares (column-major)
+    uint64 pLo, pHi;            // enemy attacks on our palace, our king removed (row-major)
 };
 
 XQ_HD FI void addRankMask(uint32 m9, int r, uint64 &lo, uint64 &hi)
@@ -500,9 +505,16 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
 {
     constexpr int E = (side ^ 1) * 16;
     ki.check = false;
-    ki.sLo = ki.sHi = ki.fLo = ki.fHi = ki.fCLo = ki.fCHi = 0;
+    ki.sLo = ki.sHi = ki.fLo = ki.fHi = ki.fCLo = ki.fCHi = ki.pLo = ki.pHi = 0;
     int k = slotSq(w.w, side * 16);
     int kr = sqRow(k), kc = k - 9 * kr;
+    // occupancy without our king: attacks on the squares our king may move to
+    uint64 nkLo, nkHi, nkCLo, nkCHi;
+    {
+        uint64 a, b; rmBit(k, a, b); nkLo = w.occLo & ~a; nkHi = w.occHi & ~b;
+        cmBit(kr, kc, a, b); nkCLo = w.occCLo & ~a; nkCHi = w.occCHi & ~b;
+    }
+    constexpr int PR0 = (side == RED) ? 0 : 7;     // first palace row
     uint32 rowOcc = rankBits(w.occLo, w.occHi, kr);
     uint32 colOcc = fileBits(w.occCLo, w.occCHi, kc);
     uint32 rowRed = rankBits(w.redLo, w.redHi, kr);
@@ -518,6 +530,10 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
         int s = slotSq(w.w, E + i);
         if (s == SQ_NONE) continue;
         int r = sqRow(s), c = s - 9 * r;
+        if (c >= 3 && c <= 5)
+            addFileMaskR(T16(rookFile[r][fileBits(nkCLo, nkCHi, c)]), c, ki.pLo, ki.pHi);
+        if (i != 0 && r >= PR0 && r <= PR0 + 2)
+            addRankMask(T16(rookRank[c][rankBits(nkLo, nkHi, r)]), r, ki.pLo, ki.pHi);
         if (i != 0 && r == kr)
         {
             uint32 btw = rowOcc & T16(between9[kc][c]);
@@ -540,6 +556,10 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
         int s = slotSq(w.w, E + i);
         if (s == SQ_NONE) continue;
         int r = sqRow(s), c = s - 9 * r;
+        if (c >= 3 && c <= 5)
+            addFileMaskR(T16(cannonAtkFile[r][fileBits(nkCLo, nkCHi, c)]), c, ki.pLo, ki.pHi);
+        if (r >= PR0 && r <= PR0 + 2)
+            addRankMask(T16(cannonAtkRank[c][rankBits(nkLo, nkHi, r)]), r, ki.pLo, ki.pHi);
         if (r == kr)
         {
             uint32 bm = T16(between9[kc][c]);
@@ -573,6 +593,22 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
     {
         int s = slotSq(w.w, E + i);
         if (s == SQ_NONE) continue;
+        {
+            int r = sqRow(s), c = s - 9 * r;
+            if (r >= PR0 - 2 && r <= PR0 + 4 && c >= 1 && c <= 7)
+            {
+#pragma unroll
+                for (int d = 0; d < 4; d++)
+                {
+                    int leg = T8(horseLeg[s][d]);
+                    if (!rmTest(nkLo, nkHi, leg))
+                    {
+                        BB b = TBB(horseT[s][d]);
+                        ki.pLo |= b.lo; ki.pHi |= b.hi;
+                    }
+                }
+            }
+        }
         int leg = T8(horseLegFor[s][k]);
         if (leg == SQ_NONE) continue;
         if (!rmTest(w.occLo, w.occHi, leg)) ki.check = true;
@@ -593,6 +629,15 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
     {
         int s = slotSq(w.w, E + i);
         if (s == fwd || s == k + 1 || s == k - 1) ki.check = true;
+        if (s != SQ_NONE)
+        {
+            int r = sqRow(s);
+            if (side == RED ? r <= 3 : r >= 6)
+            {
+                BB b = TBB(pawnT[side ^ 1][s]);
+                ki.pLo |= b.lo; ki.pHi |= b.hi;
+            }
+        }
     }
 }
 
@@ -686,11 +731,11 @@ XQ_HD FI void generateLegal(const XQWork &w, Sink &sink)
     // allowed destinations for non-sensitive pieces
     uint64 aLo = ~ownLo & ~ki.fLo, aHi = ~ownHi & ~ki.fHi;
 
-    // king
+    // king: targets not attacked (attacks computed with our king removed)
     {
         int s = slotSq(w.w, OWN);
         BB t = TBB(kingT[s]);
-        emitBB<side>(w, 0, s, t.lo & ~ownLo, t.hi & ~ownHi, true, true, sink);
+        emitBB<side>(w, 0, s, t.lo & ~ownLo & ~ki.pLo, t.hi & ~ownHi & ~ki.pHi, false, true, sink);
     }
 #pragma unroll
     for (int i = 1; i <= 15; i++)
@@ -752,7 +797,7 @@ XQ_HD FI int countLegal(const XQWork &w)
     {
         int s = slotSq(w.w, OWN);
         BB t = TBB(kingT[s]);
-        emitBB<side>(w, 0, s, t.lo & ~ownLo, t.hi & ~ownHi, true, true, cnt);
+        n += popc64(t.lo & ~ownLo & ~ki.pLo) + popc64(t.hi & ~ownHi & ~ki.pHi);
     }
 #pragma unroll
     for (int i = 1; i <= 15; i++)

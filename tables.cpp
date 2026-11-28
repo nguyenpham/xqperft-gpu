@@ -25,6 +25,22 @@ static uint16 rookLine(int len, int pos, uint32 occ)
         }
     return m;
 }
+// squares a cannon attacks: beyond the first piece (screen), up to and including the next piece
+static uint16 cannonAttackLine(int len, int pos, uint32 occ)
+{
+    uint16 m = 0;
+    for (int d = -1; d <= 1; d += 2)
+    {
+        int x = pos + d;
+        while (x >= 0 && x < len && !(occ & (1u << x))) x += d;
+        for (x += d; x >= 0 && x < len; x += d)
+        {
+            m |= 1 << x;
+            if (occ & (1u << x)) break;
+        }
+    }
+    return m;
+}
 static uint16 cannonLine(int len, int pos, uint32 occ)
 {
     uint16 m = 0;
@@ -52,12 +68,14 @@ void initTables()
         {
             t.rookRank[p][o] = rookLine(9, p, o);
             t.cannonRank[p][o] = cannonLine(9, p, o);
+            t.cannonAtkRank[p][o] = cannonAttackLine(9, p, o);
         }
     for (int p = 0; p < 10; p++)
         for (uint32 o = 0; o < 1024; o++)
         {
             t.rookFile[p][o] = rookLine(10, p, o);
             t.cannonFile[p][o] = cannonLine(10, p, o);
+            t.cannonAtkFile[p][o] = cannonAttackLine(10, p, o);
         }
     for (int a = 0; a < 9; a++)
         for (int b = 0; b < 9; b++)

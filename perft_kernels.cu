@@ -40,6 +40,17 @@ __device__ __forceinline__ void warpReduce(int &x)
     x = __reduce_add_sync(0xFFFFFFFF, x);
 }
 
+// statistics (VERBOSE_LOGGING): [0] leaf threads, [1] leaf TT hits,
+// [2] BFS positions made, [3] BFS TT hits
+__device__ unsigned long long g_stats[4];
+__device__ __forceinline__ void statAdd(int i, int v)
+{
+#if VERBOSE_LOGGING
+    int s = __reduce_add_sync(__activemask(), v);
+    if ((threadIdx.x & 31) == (__ffs(__activemask()) - 1)) atomicAdd(&g_stats[i], (unsigned long long)s);
+#endif
+}
+
 // -------------------------------------------------------------------------
 // Merge-path interval expand (unchanged from perft_gpu_2026)
 // -------------------------------------------------------------------------
@@ -162,7 +173,10 @@ __global__ void makemove_and_count_moves_kernel(const XQPos *parentBoards, const
     {
         Hash128 h = updateHash(parentHashes[parentIndex], side, m.slot(), from, m.to(), cap);
         uint64 ttCount;
-        if (ttProbe(deviceTT, h, &ttCount))
+        bool hit = ttProbe(deviceTT, h, &ttCount);
+        statAdd(2, 1);
+        statAdd(3, hit ? 1 : 0);
+        if (hit)
         {
             ttHitCounts[index] = ttCount;
             nMoves = 0;
@@ -260,7 +274,10 @@ __global__ void fused_2level_leaf_kernel(const XQPos *__restrict__ positions,
             int cap = makeMove<side>(w, m.slot(), m.to());
             Hash128 h = updateHash(hashes[boardIndex], side, m.slot(), from, m.to(), cap);
             uint64 ttCount;
-            if (HASH_IN_LEAF_KERNEL && ttProbe(leafTT, h, &ttCount))
+            bool hit = HASH_IN_LEAF_KERNEL && ttProbe(leafTT, h, &ttCount);
+            statAdd(0, 1);
+            statAdd(1, hit ? 1 : 0);
+            if (hit)
                 totalCount = (int)ttCount;
             else
             {
@@ -616,6 +633,16 @@ void initMoveGen()
     {
         fprintf(stderr, "copying tables to the GPU failed: %s / %s\n", cudaGetErrorString(e1), cudaGetErrorString(e2));
         exit(1);
+    }
+}
+
+void readGpuStats(unsigned long long out[4], bool reset)
+{
+    cudaMemcpyFromSymbol(out, g_stats, sizeof(unsigned long long) * 4);
+    if (reset)
+    {
+        unsigned long long z[4] = {0, 0, 0, 0};
+        cudaMemcpyToSymbol(g_stats, z, sizeof(z));
     }
 }
 

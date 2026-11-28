@@ -188,9 +188,19 @@ void resetCallStats()
 }
 uint64 getOomFallbackCount() { return g_oomFallbackCount; }
 
+void readGpuStats(unsigned long long out[4], bool reset);
+
 void printTTStats()
 {
 #if VERBOSE_LOGGING
+    if (preAllocatedBufferHost)
+    {
+        unsigned long long st[4];
+        readGpuStats(st, true);
+        if (st[0] || st[2])
+            printf("  GPU: %llu leaf threads (TT[2] hits %.1f%%), %llu BFS positions (TT hits %.1f%%)\n",
+                   st[0], st[0] ? 100.0 * st[1] / st[0] : 0.0, st[2], st[2] ? 100.0 * st[3] / st[2] : 0.0);
+    }
     if (g_gpuCallCount)
         printf("  GPU calls: %llu, GPU time %.2f s, peak BFS memory %llu MB, OOM fallbacks %llu\n",
                (unsigned long long)g_gpuCallCount, g_gpuCallTotalTime,
