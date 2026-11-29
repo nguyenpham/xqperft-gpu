@@ -42,9 +42,9 @@ the GPU run. It counts nodes, checks, captures and mates, so it does more work p
 | 7 | 5 s | 0.15 s | 33x |
 | 8 | 2 min 01 s | 2.5 s | 48x |
 | 9 | 57 min | 37.9 s | 90x |
-| 10 | running (the Mac needed 1 day 19 h) | 13.3 min | |
+| 10 | stopped by the owner after 14 h at 43 % (2,894,086 of 6,675,729 subtasks); ~32 h projected (the Mac needed 1 day 19 h) | 13.3 min | ~145x (projected) |
 
-NhatMinh's nodes, checks, captures and mates agree with CPW to depth 9. Its perft 10 is added when it ends.
+NhatMinh's nodes, checks, captures and mates agree with CPW to depth 9. Its perft 10 was stopped by the owner on 2026-11-29 at 19:10, 43 % done after 14 h, so it has no result.
 
 ## 3. Perft 11 divide (root moves, Red)
 
