@@ -1,0 +1,764 @@
+BlueBolt dev-20261129-nogit by the BlueBolt developers (see AUTHORS file)
+Perft starting...
+************* Task 0, fen: 
+Perft origin, depth: 1, #id 0
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+Perft 1, #id 0, fen: 
+1 44 0 2 0 0:00 14 KNS correct
+Sofar total: 1, correct: 1, wrong: 0, nodes: 44, time: 0:00, NPS: 14 KNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+
+**********************
+
+
+Perft origin, depth: 2, #id 0
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+Perft 2, #id 0, fen: 
+2 1920 6 72 0 0:00 1920 KNS correct
+Sofar total: 2, correct: 2, wrong: 0, nodes: 1964, time: 0:00, NPS: 654 KNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+
+**********************
+
+
+Perft origin, depth: 3, #id 0
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+Perft 3, #id 0, fen: 
+3 79666 384 3159 0 0:00 39 MNS correct
+Sofar total: 3, correct: 3, wrong: 0, nodes: 81630, time: 0:00, NPS: 20 MNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+3 79666 384 3159 0 0:00 39 MNS correct
+
+**********************
+
+
+Perft origin, depth: 4, #id 0
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+Perft 4, #id 0, fen: 
+4 3290240 19380 115365 0 0:00 149 MNS correct
+Sofar total: 4, correct: 4, wrong: 0, nodes: 3371870, time: 0:00, NPS: 134 MNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+3 79666 384 3159 0 0:00 39 MNS correct
+4 3290240 19380 115365 0 0:00 149 MNS correct
+
+**********************
+
+
+Perft origin, depth: 5, #id 0
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+Perft 5, #id 0, fen: 
+5 133312995 953251 4917734 0 0:00 153 MNS correct
+Sofar total: 5, correct: 5, wrong: 0, nodes: 136684865, time: 0:00, NPS: 153 MNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+3 79666 384 3159 0 0:00 39 MNS correct
+4 3290240 19380 115365 0 0:00 149 MNS correct
+5 133312995 953251 4917734 0 0:00 153 MNS correct
+
+**********************
+
+
+Perft origin, depth: 6, #id 0
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+Perft 6, #id 0, fen: 
+6 5392831844 39288662 185194510 584 0:34 155 MNS correct
+Sofar total: 6, correct: 6, wrong: 0, nodes: 5529516709, time: 0:35, NPS: 155 MNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+3 79666 384 3159 0 0:00 39 MNS correct
+4 3290240 19380 115365 0 0:00 149 MNS correct
+5 133312995 953251 4917734 0 0:00 153 MNS correct
+6 5392831844 39288662 185194510 584 0:34 155 MNS correct
+
+**********************
+
+
+Perft 7, task 0, threads: 28, fen: 
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+multithreads create init List... depth = 5
+a0a1: keySet sz = 1205452
+a0a2: keySet sz = 1906072
+a3a4: keySet sz = 2677915
+b0a2: keySet sz = 3257395
+b0c2: keySet sz = 3743943
+b2a2: keySet sz = 4143172
+b2b1: keySet sz = 4550002
+b2b3: keySet sz = 4763180
+b2b4: keySet sz = 5068759
+b2b5: keySet sz = 5351528
+b2b6: keySet sz = 5521078
+b2b9: keySet sz = 5797915
+b2c2: keySet sz = 5954274
+b2d2: keySet sz = 6128823
+b2e2: keySet sz = 6198688
+b2f2: keySet sz = 6338834
+b2g2: keySet sz = 6447108
+c0a2: keySet sz = 6531700
+c0e2: keySet sz = 6587122
+c3c4: keySet sz = 6630592
+d0e1: keySet sz = 6653921
+e0e1: keySet sz = 6667566
+e3e4: keySet sz = 6675729
+f0e1 symmetric with d0e1
+g0e2 symmetric with c0e2
+g0i2 symmetric with c0a2
+g3g4 symmetric with c3c4
+h0g2 symmetric with b0c2
+h0i2 symmetric with b0a2
+h2c2 symmetric with b2g2
+h2d2 symmetric with b2f2
+h2e2 symmetric with b2e2
+h2f2 symmetric with b2d2
+h2g2 symmetric with b2c2
+h2h1 symmetric with b2b1
+h2h3 symmetric with b2b3
+h2h4 symmetric with b2b4
+h2h5 symmetric with b2b5
+h2h6 symmetric with b2b6
+h2h9 symmetric with b2b9
+h2i2 symmetric with b2a2
+i0i1 symmetric with a0a1
+i0i2 symmetric with a0a2
+i3i4 symmetric with a3a4
+Root, legal sz = 44, nosym = 23, perftRecVec.size() = 6675729
+perftRecVec sz: 6675729
+perftRootRecVec sz=44, firstMoveKeyMap sz=23
+elapsed =17334 ms 0:17
+perftRecVec original sz: 6675729, current sz: 6675729, total hits: 69995051, percent of H/hits: 0
+create init List DONE!
+Using hash, item size: 32, #items: 786432
+Perft 7, #id 0, fen: 
+7 217154523878 1793957429 7806689172 29150 0:05 37615 MNS correct
+Sofar total: 7, correct: 7, wrong: 0, nodes: 222684040587, time: 0:41, NPS: 5373 MNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+3 79666 384 3159 0 0:00 39 MNS correct
+4 3290240 19380 115365 0 0:00 149 MNS correct
+5 133312995 953251 4917734 0 0:00 153 MNS correct
+6 5392831844 39288662 185194510 584 0:34 155 MNS correct
+7 217154523878 1793957429 7806689172 29150 0:05 37615 MNS correct
+
+**********************
+
+
+Perft 8, task 0, threads: 28, fen: 
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+multithreads create init List... depth = 5
+perftRecVec sz: 6675729
+perftRootRecVec sz=44, firstMoveKeyMap sz=23
+elapsed =15 ms 0:00
+perftRecVec original sz: 6675729, current sz: 6675729, total hits: 69995051, percent of H/hits: 0
+create init List DONE!
+Using hash, item size: 32, #items: 786432
+Perft 8, #id 0, fen: 
+8 8737663095907 71125910451 303251726428 4083622 2:01 71682 MNS correct
+Sofar total: 8, correct: 8, wrong: 0, nodes: 8960347136494, time: 2:43, NPS: 54859 MNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+3 79666 384 3159 0 0:00 39 MNS correct
+4 3290240 19380 115365 0 0:00 149 MNS correct
+5 133312995 953251 4917734 0 0:00 153 MNS correct
+6 5392831844 39288662 185194510 584 0:34 155 MNS correct
+7 217154523878 1793957429 7806689172 29150 0:05 37615 MNS correct
+8 8737663095907 71125910451 303251726428 4083622 2:01 71682 MNS correct
+
+**********************
+
+
+Perft 9, task 0, threads: 28, fen: 
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+multithreads create init List... depth = 5
+perftRecVec sz: 6675729
+perftRootRecVec sz=44, firstMoveKeyMap sz=23
+elapsed =15 ms 0:00
+perftRecVec original sz: 6675729, current sz: 6675729, total hits: 69995051, percent of H/hits: 0
+create init List DONE!
+Using hash, item size: 32, #items: 786432
+Perft 9, #id 0, fen: 
+9 352226653990275 3155476718855 12781706774202 182581992 0h57 102360 MNS correct
+Sofar total: 9, correct: 9, wrong: 0, nodes: 361187001126769, time: 1h00, NPS: 100207 MNS
+depth nodes checks captures mates elapsed speed(NPS):
+0) EPD: 
+1 44 0 2 0 0:00 14 KNS correct
+2 1920 6 72 0 0:00 1920 KNS correct
+3 79666 384 3159 0 0:00 39 MNS correct
+4 3290240 19380 115365 0 0:00 149 MNS correct
+5 133312995 953251 4917734 0 0:00 153 MNS correct
+6 5392831844 39288662 185194510 584 0:34 155 MNS correct
+7 217154523878 1793957429 7806689172 29150 0:05 37615 MNS correct
+8 8737663095907 71125910451 303251726428 4083622 2:01 71682 MNS correct
+9 352226653990275 3155476718855 12781706774202 182581992 0h57 102360 MNS correct
+
+**********************
+
+
+Perft 10, task 0, threads: 28, fen: 
+perft starting position
+r h e a k a e h r 9
+. . . . . . . . . 8
+. c . . . . . c . 7
+p . p . p . p . p 6
+. . . . . . . . . 5
+. . . . . . . . . 4
+P . P . P . P . P 3
+. C . . . . . C . 2
+. . . . . . . . . 1
+R H E A K A E H R 0
+a b c d e f g h i 	w turn
+
+Fen: rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1
+Fen2: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
+Key: 230793C6BBEB7192, game ply: 0
+multithreads create init List... depth = 5
+perftRecVec sz: 6675729
+perftRootRecVec sz=44, firstMoveKeyMap sz=23
+elapsed =15 ms 0:00
+perftRecVec original sz: 6675729, current sz: 6675729, total hits: 69995051, percent of H/hits: 0
+create init List DONE!
+Using hash, item size: 32, #items: 786432
+11 done: 178530, sec: 3600, sofar, cnt = 6315, t = 1h00, #completed: 178531 of 6675729, 2%, n: 279992442
+17 done: 178534, sec: 3600, sofar, cnt = 6350, t = 1h00, #completed: 178532 of 6675729, 2%, n: 279521545
+6 done: 178542, sec: 3600, sofar, cnt = 6512, t = 1h00, #completed: 178533 of 6675729, 2%, n: 197423875
+0 done: 178556, sec: 3600, sofar, cnt = 6400, t = 1h00, #completed: 178534 of 6675729, 2%, n: 177651762
+23 done: 178537, sec: 3600, sofar, cnt = 6354, t = 1h00, #completed: 178535 of 6675729, 2%, n: 217879105
+24 done: 178554, sec: 3600, sofar, cnt = 6349, t = 1h00, #completed: 178536 of 6675729, 2%, n: 178636926
+5 done: 178535, sec: 3600, sofar, cnt = 6467, t = 1h00, #completed: 178537 of 6675729, 2%, n: 239593481
+18 done: 178532, sec: 3600, sofar, cnt = 6418, t = 1h00, #completed: 178538 of 6675729, 2%, n: 250046614
+7 done: 178555, sec: 3600, sofar, cnt = 6361, t = 1h00, #completed: 178539 of 6675729, 2%, n: 231601995
+4 done: 178551, sec: 3600, sofar, cnt = 6469, t = 1h00, #completed: 178540 of 6675729, 2%, n: 191834211
+21 done: 178553, sec: 3600, sofar, cnt = 6486, t = 1h00, #completed: 178541 of 6675729, 2%, n: 198297303
+25 done: 178546, sec: 3600, sofar, cnt = 6295, t = 1h00, #completed: 178542 of 6675729, 2%, n: 225160389
+8 done: 178550, sec: 3600, sofar, cnt = 6352, t = 1h00, #completed: 178543 of 6675729, 2%, n: 198622446
+3 done: 178536, sec: 3600, sofar, cnt = 6424, t = 1h00, #completed: 178544 of 6675729, 2%, n: 259223733
+2 done: 178539, sec: 3600, sofar, cnt = 6391, t = 1h00, #completed: 178545 of 6675729, 2%, n: 198068926
+22 done: 178552, sec: 3600, sofar, cnt = 6470, t = 1h00, #completed: 178546 of 6675729, 2%, n: 249743173
+1 done: 178541, sec: 3600, sofar, cnt = 6341, t = 1h00, #completed: 178547 of 6675729, 2%, n: 263629138
+15 done: 178557, sec: 3600, sofar, cnt = 6347, t = 1h00, #completed: 178548 of 6675729, 2%, n: 249338321
+16 done: 178543, sec: 3600, sofar, cnt = 6364, t = 1h00, #completed: 178549 of 6675729, 2%, n: 288041637
+27 done: 178540, sec: 3600, sofar, cnt = 6377, t = 1h00, #completed: 178550 of 6675729, 2%, n: 234812259
+14 done: 178533, sec: 3600, sofar, cnt = 6328, t = 1h00, #completed: 178551 of 6675729, 2%, n: 329422771
+9 done: 178548, sec: 3600, sofar, cnt = 6268, t = 1h00, #completed: 178552 of 6675729, 2%, n: 221505822
+12 done: 178549, sec: 3600, sofar, cnt = 6353, t = 1h00, #completed: 178553 of 6675729, 2%, n: 161406880
+13 done: 178544, sec: 3600, sofar, cnt = 6335, t = 1h00, #completed: 178554 of 6675729, 2%, n: 262575976
+26 done: 178545, sec: 3600, sofar, cnt = 6332, t = 1h00, #completed: 178556 of 6675729, 2%, n: 306946638
+10 done: 178547, sec: 3600, sofar, cnt = 6279, t = 1h00, #completed: 178557 of 6675729, 2%, n: 287978451
+19 done: 178531, sec: 3600, sofar, cnt = 6421, t = 1h00, #completed: 178558 of 6675729, 2%, n: 329832523
+20 done: 178538, sec: 3600, sofar, cnt = 6400, t = 1h00, #completed: 178573 of 6675729, 2%, n: 199138319
+17 done: 364248, sec: 3600, sofar, cnt = 12976, t = 2h00, #completed: 364252 of 6675729, 5%, n: 83486785
+11 done: 364253, sec: 3600, sofar, cnt = 12958, t = 2h00, #completed: 364256 of 6675729, 5%, n: 95333185
+6 done: 364250, sec: 3600, sofar, cnt = 13256, t = 2h00, #completed: 364258 of 6675729, 5%, n: 89273501
+23 done: 364260, sec: 3600, sofar, cnt = 12992, t = 2h00, #completed: 364262 of 6675729, 5%, n: 108124099
+8 done: 364270, sec: 3600, sofar, cnt = 12954, t = 2h00, #completed: 364263 of 6675729, 5%, n: 90136323
+24 done: 364261, sec: 3600, sofar, cnt = 12955, t = 2h00, #completed: 364264 of 6675729, 5%, n: 95324112
+0 done: 364266, sec: 3600, sofar, cnt = 13040, t = 2h00, #completed: 364266 of 6675729, 5%, n: 112180496
+5 done: 364268, sec: 3600, sofar, cnt = 13197, t = 2h00, #completed: 364267 of 6675729, 5%, n: 111533154
+9 done: 364264, sec: 3600, sofar, cnt = 12847, t = 2h00, #completed: 364268 of 6675729, 5%, n: 107921397
+21 done: 364267, sec: 3600, sofar, cnt = 13248, t = 2h00, #completed: 364269 of 6675729, 5%, n: 115884447
+15 done: 364269, sec: 3600, sofar, cnt = 12935, t = 2h00, #completed: 364270 of 6675729, 5%, n: 117434689
+1 done: 364265, sec: 3600, sofar, cnt = 12981, t = 2h00, #completed: 364271 of 6675729, 5%, n: 117060023
+25 done: 364263, sec: 3600, sofar, cnt = 12917, t = 2h00, #completed: 364272 of 6675729, 5%, n: 111682997
+7 done: 364273, sec: 3600, sofar, cnt = 12988, t = 2h00, #completed: 364273 of 6675729, 5%, n: 106496036
+14 done: 364272, sec: 3600, sofar, cnt = 12899, t = 2h00, #completed: 364274 of 6675729, 5%, n: 107919944
+16 done: 364276, sec: 3600, sofar, cnt = 12973, t = 2h00, #completed: 364275 of 6675729, 5%, n: 94034248
+10 done: 364274, sec: 3600, sofar, cnt = 12870, t = 2h00, #completed: 364276 of 6675729, 5%, n: 100277906
+18 done: 364280, sec: 3600, sofar, cnt = 13042, t = 2h00, #completed: 364277 of 6675729, 5%, n: 103738726
+13 done: 364275, sec: 3600, sofar, cnt = 12922, t = 2h00, #completed: 364278 of 6675729, 5%, n: 88367550
+2 done: 364287, sec: 3600, sofar, cnt = 13030, t = 2h00, #completed: 364281 of 6675729, 5%, n: 98757087
+22 done: 364278, sec: 3600, sofar, cnt = 13186, t = 2h00, #completed: 364282 of 6675729, 5%, n: 100188622
+19 done: 364282, sec: 3600, sofar, cnt = 13095, t = 2h00, #completed: 364283 of 6675729, 5%, n: 103437593
+26 done: 364281, sec: 3600, sofar, cnt = 12901, t = 2h00, #completed: 364284 of 6675729, 5%, n: 107477449
+3 done: 364286, sec: 3600, sofar, cnt = 13144, t = 2h00, #completed: 364285 of 6675729, 5%, n: 100049658
+4 done: 364277, sec: 3600, sofar, cnt = 13130, t = 2h00, #completed: 364286 of 6675729, 5%, n: 103684762
+12 done: 364292, sec: 3600, sofar, cnt = 12931, t = 2h00, #completed: 364301 of 6675729, 5%, n: 103005081
+20 done: 364307, sec: 3600, sofar, cnt = 12959, t = 2h00, #completed: 364313 of 6675729, 5%, n: 103260571
+27 done: 364288, sec: 3600, sofar, cnt = 12962, t = 2h00, #completed: 364334 of 6675729, 5%, n: 96378629
+17 done: 551400, sec: 3600, sofar, cnt = 19806, t = 3h00, #completed: 551380 of 6675729, 8%, n: 99877865
+11 done: 551387, sec: 3600, sofar, cnt = 19795, t = 3h00, #completed: 551390 of 6675729, 8%, n: 127125741
+23 done: 551401, sec: 3600, sofar, cnt = 19042, t = 3h00, #completed: 551403 of 6675729, 8%, n: 105385469
+1 done: 551406, sec: 3600, sofar, cnt = 19724, t = 3h00, #completed: 551405 of 6675729, 8%, n: 111837411
+0 done: 551403, sec: 3600, sofar, cnt = 19485, t = 3h00, #completed: 551406 of 6675729, 8%, n: 101850514
+6 done: 551402, sec: 3600, sofar, cnt = 20160, t = 3h00, #completed: 551407 of 6675729, 8%, n: 93600305
+21 done: 551405, sec: 3600, sofar, cnt = 20124, t = 3h00, #completed: 551409 of 6675729, 8%, n: 111948724
+9 done: 551411, sec: 3600, sofar, cnt = 19718, t = 3h00, #completed: 551412 of 6675729, 8%, n: 97707291
+8 done: 551412, sec: 3600, sofar, cnt = 19094, t = 3h00, #completed: 551413 of 6675729, 8%, n: 92323779
+19 done: 551423, sec: 3600, sofar, cnt = 19959, t = 3h00, #completed: 551415 of 6675729, 8%, n: 90117494
+3 done: 551418, sec: 3600, sofar, cnt = 20006, t = 3h00, #completed: 551420 of 6675729, 8%, n: 132178800
+22 done: 551426, sec: 3600, sofar, cnt = 20065, t = 3h00, #completed: 551421 of 6675729, 8%, n: 89823224
+26 done: 551416, sec: 3600, sofar, cnt = 19775, t = 3h00, #completed: 551424 of 6675729, 8%, n: 120230495
+12 done: 551440, sec: 3600, sofar, cnt = 19695, t = 3h00, #completed: 551425 of 6675729, 8%, n: 100756098
+5 done: 551420, sec: 3600, sofar, cnt = 19947, t = 3h00, #completed: 551428 of 6675729, 8%, n: 122112668
+13 done: 551434, sec: 3600, sofar, cnt = 19827, t = 3h00, #completed: 551430 of 6675729, 8%, n: 91269754
+14 done: 551414, sec: 3600, sofar, cnt = 19781, t = 3h00, #completed: 551431 of 6675729, 8%, n: 132424868
+2 done: 551425, sec: 3600, sofar, cnt = 19919, t = 3h00, #completed: 551433 of 6675729, 8%, n: 101436542
+16 done: 551431, sec: 3600, sofar, cnt = 18947, t = 3h00, #completed: 551434 of 6675729, 8%, n: 138271717
+4 done: 551438, sec: 3600, sofar, cnt = 19964, t = 3h00, #completed: 551435 of 6675729, 8%, n: 125290348
+20 done: 551424, sec: 3600, sofar, cnt = 19826, t = 3h00, #completed: 551436 of 6675729, 8%, n: 114959205
+25 done: 551428, sec: 3600, sofar, cnt = 19650, t = 3h00, #completed: 551437 of 6675729, 8%, n: 125320816
+7 done: 551422, sec: 3600, sofar, cnt = 19554, t = 3h00, #completed: 551438 of 6675729, 8%, n: 135904534
+10 done: 551415, sec: 3600, sofar, cnt = 19798, t = 3h00, #completed: 551439 of 6675729, 8%, n: 157411233
+15 done: 551427, sec: 3600, sofar, cnt = 19004, t = 3h00, #completed: 551440 of 6675729, 8%, n: 138312468
+18 done: 551429, sec: 3600, sofar, cnt = 19636, t = 3h00, #completed: 551441 of 6675729, 8%, n: 148337430
+24 done: 551417, sec: 3600, sofar, cnt = 19274, t = 3h00, #completed: 551442 of 6675729, 8%, n: 156981861
+27 done: 551454, sec: 3600, sofar, cnt = 19858, t = 3h00, #completed: 551463 of 6675729, 8%, n: 88525749
+1 done: 754024, sec: 3600, sofar, cnt = 26954, t = 4h00, #completed: 754014 of 6675729, 11%, n: 152136799
+23 done: 754022, sec: 3600, sofar, cnt = 26265, t = 4h00, #completed: 754015 of 6675729, 11%, n: 135138958
+0 done: 754010, sec: 3600, sofar, cnt = 26697, t = 4h00, #completed: 754019 of 6675729, 11%, n: 148027008
+8 done: 754027, sec: 3600, sofar, cnt = 26312, t = 4h00, #completed: 754022 of 6675729, 11%, n: 145963031
+6 done: 754021, sec: 3600, sofar, cnt = 27520, t = 4h00, #completed: 754023 of 6675729, 11%, n: 165601275
+11 done: 754031, sec: 3600, sofar, cnt = 26975, t = 4h00, #completed: 754026 of 6675729, 11%, n: 161628241
+21 done: 754029, sec: 3600, sofar, cnt = 27515, t = 4h00, #completed: 754030 of 6675729, 11%, n: 161783370
+9 done: 754005, sec: 3600, sofar, cnt = 26877, t = 4h00, #completed: 754032 of 6675729, 11%, n: 182178829
+17 done: 754009, sec: 3600, sofar, cnt = 27096, t = 4h00, #completed: 754033 of 6675729, 11%, n: 193233401
+2 done: 754035, sec: 3600, sofar, cnt = 27203, t = 4h00, #completed: 754038 of 6675729, 11%, n: 133885291
+19 done: 754056, sec: 3600, sofar, cnt = 27286, t = 4h00, #completed: 754043 of 6675729, 11%, n: 133274173
+26 done: 754047, sec: 3600, sofar, cnt = 26964, t = 4h00, #completed: 754045 of 6675729, 11%, n: 127202764
+4 done: 754058, sec: 3600, sofar, cnt = 27245, t = 4h00, #completed: 754046 of 6675729, 11%, n: 131483113
+14 done: 754055, sec: 3600, sofar, cnt = 26945, t = 4h00, #completed: 754047 of 6675729, 11%, n: 135082125
+24 done: 754044, sec: 3600, sofar, cnt = 26453, t = 4h00, #completed: 754048 of 6675729, 11%, n: 116285957
+12 done: 754054, sec: 3600, sofar, cnt = 26964, t = 4h00, #completed: 754050 of 6675729, 11%, n: 165358062
+10 done: 754048, sec: 3600, sofar, cnt = 26949, t = 4h00, #completed: 754052 of 6675729, 11%, n: 165457331
+3 done: 754052, sec: 3600, sofar, cnt = 27330, t = 4h00, #completed: 754053 of 6675729, 11%, n: 153158193
+5 done: 754043, sec: 3600, sofar, cnt = 27299, t = 4h00, #completed: 754055 of 6675729, 11%, n: 147916991
+15 done: 754064, sec: 3600, sofar, cnt = 26239, t = 4h00, #completed: 754056 of 6675729, 11%, n: 160893846
+18 done: 754039, sec: 3600, sofar, cnt = 26887, t = 4h00, #completed: 754057 of 6675729, 11%, n: 169433676
+7 done: 754063, sec: 3600, sofar, cnt = 26720, t = 4h00, #completed: 754058 of 6675729, 11%, n: 161222899
+25 done: 754062, sec: 3600, sofar, cnt = 26833, t = 4h00, #completed: 754059 of 6675729, 11%, n: 161485112
+20 done: 754045, sec: 3600, sofar, cnt = 27064, t = 4h00, #completed: 754061 of 6675729, 11%, n: 127317526
+13 done: 754061, sec: 3600, sofar, cnt = 26940, t = 4h00, #completed: 754062 of 6675729, 11%, n: 169965706
+22 done: 754038, sec: 3600, sofar, cnt = 27350, t = 4h00, #completed: 754064 of 6675729, 11%, n: 179388900
+27 done: 754067, sec: 3600, sofar, cnt = 27043, t = 4h00, #completed: 754067 of 6675729, 11%, n: 131420571
+16 done: 754040, sec: 3600, sofar, cnt = 26132, t = 4h00, #completed: 754068 of 6675729, 11%, n: 205012386
+9 done: 918397, sec: 3600, sofar, cnt = 32665, t = 5h00, #completed: 918389 of 6675729, 13%, n: 100043287
+21 done: 918395, sec: 3600, sofar, cnt = 33454, t = 5h00, #completed: 918392 of 6675729, 13%, n: 105122588
+1 done: 918405, sec: 3600, sofar, cnt = 32821, t = 5h00, #completed: 918394 of 6675729, 13%, n: 105781828
+23 done: 918413, sec: 3600, sofar, cnt = 32190, t = 5h00, #completed: 918395 of 6675729, 13%, n: 107582601
+0 done: 918403, sec: 3600, sofar, cnt = 32505, t = 5h00, #completed: 918403 of 6675729, 13%, n: 126421589
+11 done: 918398, sec: 3600, sofar, cnt = 32802, t = 5h00, #completed: 918406 of 6675729, 13%, n: 136842260
+8 done: 918411, sec: 3600, sofar, cnt = 32300, t = 5h00, #completed: 918411 of 6675729, 13%, n: 140876141
+6 done: 918388, sec: 3600, sofar, cnt = 33435, t = 5h00, #completed: 918413 of 6675729, 13%, n: 170884524
+17 done: 918415, sec: 3600, sofar, cnt = 33019, t = 5h00, #completed: 918415 of 6675729, 13%, n: 101733013
+12 done: 918427, sec: 3600, sofar, cnt = 32808, t = 5h00, #completed: 918422 of 6675729, 13%, n: 114755110
+26 done: 918424, sec: 3600, sofar, cnt = 32796, t = 5h00, #completed: 918425 of 6675729, 13%, n: 121197360
+3 done: 918432, sec: 3600, sofar, cnt = 33247, t = 5h00, #completed: 918426 of 6675729, 13%, n: 121154217
+2 done: 918436, sec: 3600, sofar, cnt = 33094, t = 5h00, #completed: 918428 of 6675729, 13%, n: 106425718
+24 done: 918437, sec: 3600, sofar, cnt = 32406, t = 5h00, #completed: 918431 of 6675729, 13%, n: 120189682
+4 done: 918435, sec: 3600, sofar, cnt = 33132, t = 5h00, #completed: 918432 of 6675729, 13%, n: 108854643
+10 done: 918440, sec: 3600, sofar, cnt = 32798, t = 5h00, #completed: 918435 of 6675729, 13%, n: 134317136
+5 done: 918444, sec: 3600, sofar, cnt = 33188, t = 5h00, #completed: 918436 of 6675729, 13%, n: 108350523
+18 done: 918439, sec: 3600, sofar, cnt = 32794, t = 5h00, #completed: 918438 of 6675729, 13%, n: 134604268
+15 done: 918429, sec: 3600, sofar, cnt = 32063, t = 5h00, #completed: 918439 of 6675729, 13%, n: 138646471
+14 done: 918425, sec: 3600, sofar, cnt = 32711, t = 5h00, #completed: 918440 of 6675729, 13%, n: 135792777
+19 done: 918431, sec: 3600, sofar, cnt = 33210, t = 5h00, #completed: 918441 of 6675729, 13%, n: 149855100
+22 done: 918417, sec: 3600, sofar, cnt = 33311, t = 5h00, #completed: 918444 of 6675729, 13%, n: 151067999
+13 done: 918446, sec: 3600, sofar, cnt = 32639, t = 5h00, #completed: 918446 of 6675729, 13%, n: 102508613
+27 done: 918445, sec: 3600, sofar, cnt = 32897, t = 5h00, #completed: 918448 of 6675729, 13%, n: 110407600
+25 done: 918457, sec: 3600, sofar, cnt = 32592, t = 5h00, #completed: 918452 of 6675729, 13%, n: 93899838
+20 done: 918453, sec: 3600, sofar, cnt = 32946, t = 5h00, #completed: 918461 of 6675729, 13%, n: 108659262
+16 done: 918460, sec: 3600, sofar, cnt = 31975, t = 5h00, #completed: 918473 of 6675729, 13%, n: 128952252
+7 done: 918448, sec: 3600, sofar, cnt = 32643, t = 5h00, #completed: 918476 of 6675729, 13%, n: 132523649
+21 done: 1081802, sec: 3600, sofar, cnt = 39384, t = 6h00, #completed: 1081801 of 6675729, 16%, n: 178422275
+11 done: 1081803, sec: 3600, sofar, cnt = 38648, t = 6h00, #completed: 1081805 of 6675729, 16%, n: 160039619
+1 done: 1081812, sec: 3600, sofar, cnt = 38693, t = 6h00, #completed: 1081807 of 6675729, 16%, n: 168990603
+6 done: 1081807, sec: 3600, sofar, cnt = 39327, t = 6h00, #completed: 1081808 of 6675729, 16%, n: 197023567
+8 done: 1081813, sec: 3600, sofar, cnt = 38085, t = 6h00, #completed: 1081814 of 6675729, 16%, n: 186201671
+23 done: 1081806, sec: 3600, sofar, cnt = 38021, t = 6h00, #completed: 1081817 of 6675729, 16%, n: 198682894
+4 done: 1081823, sec: 3600, sofar, cnt = 38968, t = 6h00, #completed: 1081818 of 6675729, 16%, n: 136035245
+12 done: 1081818, sec: 3600, sofar, cnt = 38657, t = 6h00, #completed: 1081819 of 6675729, 16%, n: 127131483
+0 done: 1081825, sec: 3600, sofar, cnt = 38325, t = 6h00, #completed: 1081821 of 6675729, 16%, n: 124912677
+2 done: 1081837, sec: 3600, sofar, cnt = 38978, t = 6h00, #completed: 1081822 of 6675729, 16%, n: 131335855
+5 done: 1081829, sec: 3600, sofar, cnt = 39054, t = 6h00, #completed: 1081823 of 6675729, 16%, n: 151189296
+19 done: 1081817, sec: 3600, sofar, cnt = 39112, t = 6h00, #completed: 1081824 of 6675729, 16%, n: 157969314
+3 done: 1081826, sec: 3600, sofar, cnt = 39119, t = 6h00, #completed: 1081825 of 6675729, 16%, n: 145927552
+10 done: 1081840, sec: 3600, sofar, cnt = 38594, t = 6h00, #completed: 1081827 of 6675729, 16%, n: 150485790
+22 done: 1081831, sec: 3600, sofar, cnt = 39204, t = 6h00, #completed: 1081829 of 6675729, 16%, n: 161113505
+26 done: 1081819, sec: 3600, sofar, cnt = 38545, t = 6h00, #completed: 1081830 of 6675729, 16%, n: 161140112
+27 done: 1081838, sec: 3600, sofar, cnt = 38724, t = 6h00, #completed: 1081833 of 6675729, 16%, n: 159123457
+24 done: 1081842, sec: 3600, sofar, cnt = 38213, t = 6h00, #completed: 1081835 of 6675729, 16%, n: 145401504
+15 done: 1081824, sec: 3600, sofar, cnt = 37875, t = 6h00, #completed: 1081836 of 6675729, 16%, n: 167054280
+14 done: 1081827, sec: 3600, sofar, cnt = 38498, t = 6h00, #completed: 1081837 of 6675729, 16%, n: 143512151
+9 done: 1081820, sec: 3601, sofar, cnt = 38446, t = 6h00, #completed: 1081839 of 6675729, 16%, n: 176692779
+18 done: 1081839, sec: 3600, sofar, cnt = 38675, t = 6h00, #completed: 1081840 of 6675729, 16%, n: 183548442
+13 done: 1081843, sec: 3600, sofar, cnt = 38408, t = 6h00, #completed: 1081841 of 6675729, 16%, n: 150376734
+17 done: 1081821, sec: 3600, sofar, cnt = 38897, t = 6h00, #completed: 1081843 of 6675729, 16%, n: 186119236
+7 done: 1081847, sec: 3600, sofar, cnt = 38456, t = 6h00, #completed: 1081849 of 6675729, 16%, n: 165171801
+16 done: 1081855, sec: 3600, sofar, cnt = 37782, t = 6h00, #completed: 1081857 of 6675729, 16%, n: 181313185
+20 done: 1081861, sec: 3600, sofar, cnt = 38789, t = 6h00, #completed: 1081861 of 6675729, 16%, n: 165234540
+25 done: 1081853, sec: 3600, sofar, cnt = 38366, t = 6h00, #completed: 1081863 of 6675729, 16%, n: 181025427
+23 done: 1247232, sec: 3600, sofar, cnt = 43839, t = 7h00, #completed: 1247220 of 6675729, 18%, n: 184670850
+21 done: 1247223, sec: 3600, sofar, cnt = 45345, t = 7h00, #completed: 1247223 of 6675729, 18%, n: 200045103
+11 done: 1247239, sec: 3600, sofar, cnt = 44534, t = 7h00, #completed: 1247228 of 6675729, 18%, n: 186549173
+1 done: 1247218, sec: 3600, sofar, cnt = 44658, t = 7h00, #completed: 1247231 of 6675729, 18%, n: 247622295
+8 done: 1247243, sec: 3600, sofar, cnt = 43855, t = 7h00, #completed: 1247239 of 6675729, 18%, n: 262533110
+6 done: 1247226, sec: 3600, sofar, cnt = 45363, t = 7h00, #completed: 1247245 of 6675729, 18%, n: 304364133
+4 done: 1247278, sec: 3600, sofar, cnt = 44898, t = 7h00, #completed: 1247276 of 6675729, 18%, n: 185748776
+0 done: 1247280, sec: 3600, sofar, cnt = 44297, t = 7h00, #completed: 1247278 of 6675729, 18%, n: 195628083
+12 done: 1247284, sec: 3600, sofar, cnt = 44551, t = 7h00, #completed: 1247279 of 6675729, 18%, n: 154838561
+5 done: 1247267, sec: 3600, sofar, cnt = 45065, t = 7h00, #completed: 1247285 of 6675729, 18%, n: 238731294
+3 done: 1247292, sec: 3600, sofar, cnt = 45051, t = 7h00, #completed: 1247293 of 6675729, 18%, n: 183377182
+26 done: 1247291, sec: 3600, sofar, cnt = 44400, t = 7h00, #completed: 1247294 of 6675729, 18%, n: 193489406
+19 done: 1247289, sec: 3600, sofar, cnt = 45039, t = 7h00, #completed: 1247296 of 6675729, 18%, n: 183983874
+13 done: 1247311, sec: 3600, sofar, cnt = 44186, t = 7h00, #completed: 1247297 of 6675729, 18%, n: 12770338
+2 done: 1247302, sec: 3600, sofar, cnt = 44968, t = 7h00, #completed: 1247300 of 6675729, 18%, n: 150385231
+9 done: 1247300, sec: 3600, sofar, cnt = 44282, t = 7h00, #completed: 1247301 of 6675729, 18%, n: 155633637
+24 done: 1247298, sec: 3600, sofar, cnt = 44056, t = 7h00, #completed: 1247302 of 6675729, 18%, n: 174053195
+27 done: 1247314, sec: 3600, sofar, cnt = 44573, t = 7h00, #completed: 1247303 of 6675729, 18%, n: 190465368
+22 done: 1247313, sec: 3600, sofar, cnt = 45253, t = 7h00, #completed: 1247305 of 6675729, 18%, n: 156416982
+14 done: 1247316, sec: 3600, sofar, cnt = 44364, t = 7h00, #completed: 1247308 of 6675729, 18%, n: 141444953
+17 done: 1247315, sec: 3600, sofar, cnt = 44924, t = 7h00, #completed: 1247313 of 6675729, 18%, n: 147960299
+18 done: 1247309, sec: 3600, sofar, cnt = 44617, t = 7h00, #completed: 1247324 of 6675729, 18%, n: 171168048
+15 done: 1247308, sec: 3600, sofar, cnt = 43875, t = 7h00, #completed: 1247337 of 6675729, 18%, n: 193498280
+10 done: 1247310, sec: 3600, sofar, cnt = 44405, t = 7h00, #completed: 1247338 of 6675729, 18%, n: 191747743
+16 done: 1247339, sec: 3600, sofar, cnt = 43716, t = 7h00, #completed: 1247346 of 6675729, 18%, n: 243350099
+7 done: 1247357, sec: 3600, sofar, cnt = 44268, t = 7h00, #completed: 1247349 of 6675729, 18%, n: 156347415
+25 done: 1247356, sec: 3600, sofar, cnt = 44244, t = 7h00, #completed: 1247350 of 6675729, 18%, n: 154190618
+20 done: 1247363, sec: 3600, sofar, cnt = 44681, t = 7h00, #completed: 1247352 of 6675729, 18%, n: 224739608
+23 done: 1500358, sec: 3600, sofar, cnt = 52846, t = 8h00, #completed: 1500360 of 6675729, 22%, n: 84281096
+21 done: 1500382, sec: 3600, sofar, cnt = 54568, t = 8h00, #completed: 1500370 of 6675729, 22%, n: 93034054
+1 done: 1500374, sec: 3600, sofar, cnt = 53724, t = 8h00, #completed: 1500381 of 6675729, 22%, n: 99822969
+8 done: 1500376, sec: 3600, sofar, cnt = 52831, t = 8h00, #completed: 1500382 of 6675729, 22%, n: 96140187
+11 done: 1500384, sec: 3600, sofar, cnt = 53484, t = 8h00, #completed: 1500386 of 6675729, 22%, n: 91144663
+6 done: 1500385, sec: 3600, sofar, cnt = 54545, t = 8h00, #completed: 1500387 of 6675729, 22%, n: 87160246
+0 done: 1500416, sec: 3600, sofar, cnt = 53470, t = 8h00, #completed: 1500425 of 6675729, 22%, n: 123003169
+12 done: 1500422, sec: 3600, sofar, cnt = 53567, t = 8h00, #completed: 1500431 of 6675729, 22%, n: 98158206
+26 done: 1500441, sec: 3600, sofar, cnt = 53343, t = 8h00, #completed: 1500445 of 6675729, 22%, n: 82463311
+5 done: 1500445, sec: 3600, sofar, cnt = 54335, t = 8h00, #completed: 1500448 of 6675729, 22%, n: 87578775
+4 done: 1500442, sec: 3600, sofar, cnt = 54028, t = 8h00, #completed: 1500452 of 6675729, 22%, n: 87179701
+3 done: 1500456, sec: 3600, sofar, cnt = 54181, t = 8h00, #completed: 1500457 of 6675729, 22%, n: 75336853
+19 done: 1500460, sec: 3600, sofar, cnt = 54177, t = 8h00, #completed: 1500460 of 6675729, 22%, n: 78490875
+2 done: 1500455, sec: 3600, sofar, cnt = 53980, t = 8h00, #completed: 1500465 of 6675729, 22%, n: 78521466
+13 done: 1500463, sec: 3600, sofar, cnt = 53068, t = 8h00, #completed: 1500467 of 6675729, 22%, n: 80562761
+22 done: 1500493, sec: 3600, sofar, cnt = 54451, t = 8h00, #completed: 1500481 of 6675729, 22%, n: 84754488
+14 done: 1500482, sec: 3600, sofar, cnt = 53281, t = 8h00, #completed: 1500485 of 6675729, 22%, n: 69083313
+27 done: 1500477, sec: 3600, sofar, cnt = 53490, t = 8h00, #completed: 1500486 of 6675729, 22%, n: 90755394
+9 done: 1500488, sec: 3600, sofar, cnt = 53161, t = 8h00, #completed: 1500489 of 6675729, 22%, n: 65484408
+17 done: 1500489, sec: 3600, sofar, cnt = 53890, t = 8h00, #completed: 1500499 of 6675729, 22%, n: 103932953
+24 done: 1500491, sec: 3600, sofar, cnt = 53007, t = 8h00, #completed: 1500500 of 6675729, 22%, n: 79490548
+7 done: 1500502, sec: 3600, sofar, cnt = 53267, t = 8h00, #completed: 1500502 of 6675729, 22%, n: 86231461
+20 done: 1500504, sec: 3600, sofar, cnt = 53757, t = 8h00, #completed: 1500505 of 6675729, 22%, n: 91103626
+10 done: 1500507, sec: 3600, sofar, cnt = 53326, t = 8h00, #completed: 1500506 of 6675729, 22%, n: 105445281
+15 done: 1500501, sec: 3600, sofar, cnt = 53035, t = 8h00, #completed: 1500512 of 6675729, 22%, n: 93355716
+16 done: 1500510, sec: 3600, sofar, cnt = 52862, t = 8h00, #completed: 1500517 of 6675729, 22%, n: 99390899
+18 done: 1500518, sec: 3600, sofar, cnt = 53583, t = 8h00, #completed: 1500520 of 6675729, 22%, n: 127393122
+25 done: 1500522, sec: 3600, sofar, cnt = 53213, t = 8h00, #completed: 1500524 of 6675729, 22%, n: 138439020
+23 done: 1771464, sec: 3600, sofar, cnt = 62481, t = 9h00, #completed: 1771489 of 6675729, 26%, n: 119493511
+1 done: 1771513, sec: 3600, sofar, cnt = 63396, t = 9h00, #completed: 1771500 of 6675729, 26%, n: 67992826
+11 done: 1771506, sec: 3600, sofar, cnt = 62995, t = 9h00, #completed: 1771503 of 6675729, 26%, n: 64155170
+8 done: 1771517, sec: 3600, sofar, cnt = 62450, t = 9h00, #completed: 1771504 of 6675729, 26%, n: 83966109
+6 done: 1771515, sec: 3600, sofar, cnt = 64424, t = 9h00, #completed: 1771507 of 6675729, 26%, n: 88567109
+21 done: 1771500, sec: 3600, sofar, cnt = 64417, t = 9h00, #completed: 1771512 of 6675729, 26%, n: 89876716
+4 done: 1771545, sec: 3600, sofar, cnt = 63808, t = 9h00, #completed: 1771531 of 6675729, 26%, n: 73849226
+12 done: 1771543, sec: 3600, sofar, cnt = 63151, t = 9h00, #completed: 1771535 of 6675729, 26%, n: 113392974
+19 done: 1771538, sec: 3600, sofar, cnt = 63992, t = 9h00, #completed: 1771536 of 6675729, 26%, n: 77235264
+26 done: 1771536, sec: 3600, sofar, cnt = 62848, t = 9h00, #completed: 1771540 of 6675729, 26%, n: 124203985
+3 done: 1771553, sec: 3600, sofar, cnt = 64035, t = 9h00, #completed: 1771541 of 6675729, 26%, n: 69285042
+0 done: 1771554, sec: 3600, sofar, cnt = 63348, t = 9h00, #completed: 1771547 of 6675729, 26%, n: 80408467
+2 done: 1771556, sec: 3600, sofar, cnt = 63581, t = 9h00, #completed: 1771550 of 6675729, 26%, n: 92093235
+13 done: 1771544, sec: 3600, sofar, cnt = 62586, t = 9h00, #completed: 1771552 of 6675729, 26%, n: 75691800
+5 done: 1771541, sec: 3600, sofar, cnt = 64144, t = 9h00, #completed: 1771560 of 6675729, 26%, n: 105140477
+22 done: 1771561, sec: 3600, sofar, cnt = 64310, t = 9h00, #completed: 1771561 of 6675729, 26%, n: 67162356
+14 done: 1771583, sec: 3600, sofar, cnt = 62887, t = 9h00, #completed: 1771574 of 6675729, 26%, n: 96192507
+17 done: 1771578, sec: 3600, sofar, cnt = 63508, t = 9h00, #completed: 1771575 of 6675729, 26%, n: 82877409
+27 done: 1771571, sec: 3600, sofar, cnt = 63063, t = 9h00, #completed: 1771580 of 6675729, 26%, n: 104945258
+24 done: 1771589, sec: 3600, sofar, cnt = 62698, t = 9h00, #completed: 1771585 of 6675729, 26%, n: 106397994
+9 done: 1771570, sec: 3600, sofar, cnt = 62639, t = 9h00, #completed: 1771594 of 6675729, 26%, n: 135660293
+7 done: 1771597, sec: 3600, sofar, cnt = 62902, t = 9h00, #completed: 1771599 of 6675729, 26%, n: 66584224
+16 done: 1771600, sec: 3600, sofar, cnt = 62705, t = 9h00, #completed: 1771603 of 6675729, 26%, n: 120019074
+10 done: 1771603, sec: 3600, sofar, cnt = 62891, t = 9h00, #completed: 1771613 of 6675729, 26%, n: 120986526
+15 done: 1771622, sec: 3600, sofar, cnt = 62854, t = 9h00, #completed: 1771618 of 6675729, 26%, n: 80532810
+20 done: 1771609, sec: 3600, sofar, cnt = 63465, t = 9h00, #completed: 1771620 of 6675729, 26%, n: 107193533
+25 done: 1771634, sec: 3600, sofar, cnt = 62744, t = 9h00, #completed: 1771647 of 6675729, 26%, n: 119649376
+18 done: 1771637, sec: 3600, sofar, cnt = 63251, t = 9h00, #completed: 1771657 of 6675729, 26%, n: 120424680
+26 done: 1976212, sec: 3600, sofar, cnt = 70127, t = 10h00, #completed: 1976209 of 6675729, 29%, n: 197213306
+23 done: 1976211, sec: 3600, sofar, cnt = 69744, t = 10h00, #completed: 1976210 of 6675729, 29%, n: 183813718
+2 done: 1976207, sec: 3600, sofar, cnt = 70863, t = 10h00, #completed: 1976211 of 6675729, 29%, n: 210484283
+8 done: 1976216, sec: 3600, sofar, cnt = 69769, t = 10h00, #completed: 1976213 of 6675729, 29%, n: 218631917
+1 done: 1976208, sec: 3600, sofar, cnt = 70722, t = 10h00, #completed: 1976218 of 6675729, 29%, n: 278549029
+19 done: 1976213, sec: 3600, sofar, cnt = 71327, t = 10h00, #completed: 1976220 of 6675729, 29%, n: 218613986
+3 done: 1976210, sec: 3600, sofar, cnt = 71382, t = 10h00, #completed: 1976223 of 6675729, 29%, n: 252813402
+13 done: 1976230, sec: 3600, sofar, cnt = 69857, t = 10h00, #completed: 1976224 of 6675729, 29%, n: 145691973
+12 done: 1976231, sec: 3600, sofar, cnt = 70421, t = 10h00, #completed: 1976225 of 6675729, 29%, n: 162455643
+6 done: 1976225, sec: 3600, sofar, cnt = 71791, t = 10h00, #completed: 1976226 of 6675729, 29%, n: 170992471
+21 done: 1976227, sec: 3600, sofar, cnt = 71778, t = 10h00, #completed: 1976227 of 6675729, 29%, n: 168522005
+11 done: 1976228, sec: 3600, sofar, cnt = 70257, t = 10h00, #completed: 1976228 of 6675729, 29%, n: 181056372
+17 done: 1976232, sec: 3600, sofar, cnt = 70802, t = 10h00, #completed: 1976230 of 6675729, 29%, n: 176031335
+5 done: 1976223, sec: 3600, sofar, cnt = 71479, t = 10h00, #completed: 1976232 of 6675729, 29%, n: 192927384
+0 done: 1976224, sec: 3600, sofar, cnt = 70713, t = 10h00, #completed: 1976233 of 6675729, 29%, n: 258847396
+22 done: 1976233, sec: 3600, sofar, cnt = 71696, t = 10h00, #completed: 1976234 of 6675729, 29%, n: 204888466
+24 done: 1976229, sec: 3600, sofar, cnt = 69973, t = 10h00, #completed: 1976235 of 6675729, 29%, n: 223037855
+4 done: 1976235, sec: 3600, sofar, cnt = 71122, t = 10h00, #completed: 1976237 of 6675729, 29%, n: 209931318
+15 done: 1976243, sec: 3600, sofar, cnt = 70235, t = 10h00, #completed: 1976240 of 6675729, 29%, n: 128170249
+27 done: 1976239, sec: 3600, sofar, cnt = 70368, t = 10h00, #completed: 1976243 of 6675729, 29%, n: 147288145
+10 done: 1976244, sec: 3600, sofar, cnt = 70145, t = 10h00, #completed: 1976244 of 6675729, 29%, n: 137945260
+7 done: 1976249, sec: 3600, sofar, cnt = 70209, t = 10h00, #completed: 1976248 of 6675729, 29%, n: 163184665
+14 done: 1976240, sec: 3600, sofar, cnt = 70196, t = 10h00, #completed: 1976249 of 6675729, 29%, n: 201592124
+20 done: 1976248, sec: 3600, sofar, cnt = 70725, t = 10h00, #completed: 1976254 of 6675729, 29%, n: 154405591
+9 done: 1976242, sec: 3600, sofar, cnt = 69874, t = 10h00, #completed: 1976255 of 6675729, 29%, n: 144046946
+25 done: 1976256, sec: 3600, sofar, cnt = 70009, t = 10h00, #completed: 1976260 of 6675729, 29%, n: 223507629
+16 done: 1976258, sec: 3600, sofar, cnt = 70084, t = 10h00, #completed: 1976261 of 6675729, 29%, n: 139362479
+18 done: 1976279, sec: 3600, sofar, cnt = 70579, t = 10h00, #completed: 1976276 of 6675729, 29%, n: 119603612
+3 done: 2181503, sec: 3600, sofar, cnt = 78766, t = 11h00, #completed: 2181511 of 6675729, 32%, n: 142449684
+12 done: 2181506, sec: 3600, sofar, cnt = 77593, t = 11h00, #completed: 2181512 of 6675729, 32%, n: 169880484
+1 done: 2181508, sec: 3600, sofar, cnt = 78146, t = 11h00, #completed: 2181518 of 6675729, 32%, n: 162242464
+6 done: 2181523, sec: 3600, sofar, cnt = 79206, t = 11h00, #completed: 2181520 of 6675729, 32%, n: 122823579
+2 done: 2181515, sec: 3600, sofar, cnt = 78270, t = 11h00, #completed: 2181525 of 6675729, 32%, n: 154485863
+8 done: 2181519, sec: 3600, sofar, cnt = 77163, t = 11h00, #completed: 2181526 of 6675729, 32%, n: 150397535
+13 done: 2181526, sec: 3600, sofar, cnt = 76972, t = 11h00, #completed: 2181527 of 6675729, 32%, n: 94181813
+23 done: 2181529, sec: 3600, sofar, cnt = 77161, t = 11h00, #completed: 2181528 of 6675729, 32%, n: 120858936
+19 done: 2181528, sec: 3600, sofar, cnt = 78761, t = 11h00, #completed: 2181530 of 6675729, 32%, n: 123145833
+26 done: 2181530, sec: 3600, sofar, cnt = 77280, t = 11h00, #completed: 2181532 of 6675729, 32%, n: 96096517
+17 done: 2181547, sec: 3600, sofar, cnt = 78230, t = 11h00, #completed: 2181538 of 6675729, 32%, n: 91583273
+22 done: 2181556, sec: 3600, sofar, cnt = 79091, t = 11h00, #completed: 2181540 of 6675729, 32%, n: 66919847
+24 done: 2181540, sec: 3600, sofar, cnt = 77356, t = 11h00, #completed: 2181542 of 6675729, 32%, n: 98489513
+5 done: 2181542, sec: 3600, sofar, cnt = 78959, t = 11h00, #completed: 2181543 of 6675729, 32%, n: 106764491
+11 done: 2181545, sec: 3600, sofar, cnt = 77429, t = 11h00, #completed: 2181544 of 6675729, 32%, n: 85906922
+0 done: 2181543, sec: 3600, sofar, cnt = 78115, t = 11h00, #completed: 2181548 of 6675729, 32%, n: 100827995
+21 done: 2181541, sec: 3600, sofar, cnt = 79233, t = 11h00, #completed: 2181551 of 6675729, 32%, n: 98961030
+4 done: 2181558, sec: 3600, sofar, cnt = 78539, t = 11h00, #completed: 2181557 of 6675729, 32%, n: 79279441
+20 done: 2181560, sec: 3600, sofar, cnt = 78080, t = 11h00, #completed: 2181561 of 6675729, 32%, n: 89562399
+7 done: 2181561, sec: 3600, sofar, cnt = 77623, t = 11h00, #completed: 2181563 of 6675729, 32%, n: 102133291
+9 done: 2181562, sec: 3600, sofar, cnt = 77080, t = 11h00, #completed: 2181564 of 6675729, 32%, n: 93233969
+27 done: 2181568, sec: 3600, sofar, cnt = 77533, t = 11h00, #completed: 2181568 of 6675729, 32%, n: 80828170
+15 done: 2181563, sec: 3600, sofar, cnt = 77640, t = 11h00, #completed: 2181569 of 6675729, 32%, n: 92513480
+14 done: 2181577, sec: 3600, sofar, cnt = 77297, t = 11h00, #completed: 2181575 of 6675729, 32%, n: 79586325
+16 done: 2181585, sec: 3600, sofar, cnt = 77456, t = 11h00, #completed: 2181586 of 6675729, 32%, n: 98862333
+10 done: 2181572, sec: 3600, sofar, cnt = 77361, t = 11h00, #completed: 2181591 of 6675729, 32%, n: 124112400
+25 done: 2181600, sec: 3600, sofar, cnt = 77188, t = 11h00, #completed: 2181597 of 6675729, 32%, n: 68185182
+18 done: 2181606, sec: 3600, sofar, cnt = 78034, t = 11h00, #completed: 2181609 of 6675729, 32%, n: 96976486
+2 done: 2422080, sec: 3600, sofar, cnt = 86883, t = 12h00, #completed: 2422101 of 6675729, 36%, n: 156735067
+12 done: 2422116, sec: 3600, sofar, cnt = 86013, t = 12h00, #completed: 2422108 of 6675729, 36%, n: 93710710
+19 done: 2422103, sec: 3600, sofar, cnt = 87496, t = 12h00, #completed: 2422109 of 6675729, 36%, n: 129332492
+3 done: 2422107, sec: 3600, sofar, cnt = 87535, t = 12h00, #completed: 2422110 of 6675729, 36%, n: 132780760
+1 done: 2422117, sec: 3600, sofar, cnt = 86814, t = 12h00, #completed: 2422116 of 6675729, 36%, n: 101830510
+13 done: 2422118, sec: 3600, sofar, cnt = 85346, t = 12h00, #completed: 2422118 of 6675729, 36%, n: 130872934
+8 done: 2422121, sec: 3600, sofar, cnt = 85695, t = 12h00, #completed: 2422120 of 6675729, 36%, n: 103560061
+6 done: 2422122, sec: 3600, sofar, cnt = 88043, t = 12h00, #completed: 2422125 of 6675729, 36%, n: 131251080
+24 done: 2422139, sec: 3600, sofar, cnt = 85913, t = 12h00, #completed: 2422127 of 6675729, 36%, n: 101981906
+21 done: 2422140, sec: 3600, sofar, cnt = 88073, t = 12h00, #completed: 2422130 of 6675729, 36%, n: 130862876
+5 done: 2422131, sec: 3600, sofar, cnt = 87775, t = 12h00, #completed: 2422131 of 6675729, 36%, n: 107917364
+11 done: 2422130, sec: 3600, sofar, cnt = 85854, t = 12h00, #completed: 2422132 of 6675729, 36%, n: 111552638
+23 done: 2422127, sec: 3600, sofar, cnt = 85726, t = 12h00, #completed: 2422136 of 6675729, 36%, n: 128802463
+26 done: 2422126, sec: 3600, sofar, cnt = 85655, t = 12h00, #completed: 2422138 of 6675729, 36%, n: 127096255
+0 done: 2422129, sec: 3600, sofar, cnt = 86759, t = 12h00, #completed: 2422139 of 6675729, 36%, n: 132531170
+17 done: 2422124, sec: 3600, sofar, cnt = 86901, t = 12h00, #completed: 2422140 of 6675729, 36%, n: 141687423
+27 done: 2422144, sec: 3600, sofar, cnt = 85941, t = 12h00, #completed: 2422152 of 6675729, 36%, n: 131286495
+9 done: 2422153, sec: 3600, sofar, cnt = 85458, t = 12h00, #completed: 2422154 of 6675729, 36%, n: 107994260
+4 done: 2422151, sec: 3600, sofar, cnt = 87297, t = 12h00, #completed: 2422155 of 6675729, 36%, n: 132663498
+7 done: 2422148, sec: 3600, sofar, cnt = 86171, t = 12h00, #completed: 2422156 of 6675729, 36%, n: 128574669
+15 done: 2422162, sec: 3600, sofar, cnt = 86307, t = 12h00, #completed: 2422159 of 6675729, 36%, n: 141391648
+22 done: 2422149, sec: 3600, sofar, cnt = 87853, t = 12h00, #completed: 2422160 of 6675729, 36%, n: 128440367
+14 done: 2422176, sec: 3600, sofar, cnt = 85689, t = 12h00, #completed: 2422182 of 6675729, 36%, n: 120835727
+20 done: 2422168, sec: 3600, sofar, cnt = 86745, t = 12h00, #completed: 2422186 of 6675729, 36%, n: 153303319
+16 done: 2422205, sec: 3600, sofar, cnt = 86099, t = 12h00, #completed: 2422195 of 6675729, 36%, n: 89937431
+25 done: 2422194, sec: 3600, sofar, cnt = 85600, t = 12h00, #completed: 2422203 of 6675729, 36%, n: 128797183
+18 done: 2422221, sec: 3600, sofar, cnt = 86738, t = 12h00, #completed: 2422229 of 6675729, 36%, n: 107349572
+10 done: 2422217, sec: 3600, sofar, cnt = 85780, t = 12h00, #completed: 2422230 of 6675729, 36%, n: 131506090
+19 done: 2641338, sec: 3600, sofar, cnt = 95422, t = 13h00, #completed: 2641336 of 6675729, 39%, n: 115235073
+12 done: 2641336, sec: 3600, sofar, cnt = 93814, t = 13h00, #completed: 2641342 of 6675729, 39%, n: 114960595
+8 done: 2641349, sec: 3600, sofar, cnt = 93462, t = 13h00, #completed: 2641345 of 6675729, 39%, n: 89695215
+13 done: 2641346, sec: 3600, sofar, cnt = 93056, t = 13h00, #completed: 2641346 of 6675729, 39%, n: 108728085
+1 done: 2641333, sec: 3600, sofar, cnt = 94660, t = 13h00, #completed: 2641352 of 6675729, 39%, n: 132977707
+3 done: 2641344, sec: 3600, sofar, cnt = 95446, t = 13h00, #completed: 2641353 of 6675729, 39%, n: 120523300
+2 done: 2641355, sec: 3600, sofar, cnt = 94721, t = 13h00, #completed: 2641355 of 6675729, 39%, n: 98271690
+5 done: 2641358, sec: 3600, sofar, cnt = 95737, t = 13h00, #completed: 2641358 of 6675729, 39%, n: 109407274
+23 done: 2641365, sec: 3600, sofar, cnt = 93516, t = 13h00, #completed: 2641363 of 6675729, 39%, n: 94460128
+21 done: 2641359, sec: 3600, sofar, cnt = 96076, t = 13h00, #completed: 2641364 of 6675729, 39%, n: 109086551
+6 done: 2641360, sec: 3600, sofar, cnt = 96024, t = 13h00, #completed: 2641366 of 6675729, 39%, n: 109084581
+22 done: 2641378, sec: 3600, sofar, cnt = 95823, t = 13h00, #completed: 2641369 of 6675729, 39%, n: 108063610
+15 done: 2641376, sec: 3600, sofar, cnt = 94128, t = 13h00, #completed: 2641370 of 6675729, 39%, n: 107693756
+24 done: 2641367, sec: 3600, sofar, cnt = 93669, t = 13h00, #completed: 2641373 of 6675729, 39%, n: 116735272
+9 done: 2641371, sec: 3600, sofar, cnt = 93198, t = 13h00, #completed: 2641375 of 6675729, 39%, n: 124979321
+7 done: 2641366, sec: 3600, sofar, cnt = 93935, t = 13h00, #completed: 2641376 of 6675729, 39%, n: 109217029
+11 done: 2641368, sec: 3600, sofar, cnt = 93609, t = 13h00, #completed: 2641377 of 6675729, 39%, n: 112491673
+17 done: 2641373, sec: 3600, sofar, cnt = 94757, t = 13h00, #completed: 2641378 of 6675729, 39%, n: 124589420
+4 done: 2641370, sec: 3600, sofar, cnt = 95211, t = 13h00, #completed: 2641379 of 6675729, 39%, n: 137957568
+27 done: 2641383, sec: 3600, sofar, cnt = 93710, t = 13h00, #completed: 2641380 of 6675729, 39%, n: 109753755
+0 done: 2641384, sec: 3600, sofar, cnt = 94594, t = 13h00, #completed: 2641382 of 6675729, 39%, n: 118165752
+26 done: 2641381, sec: 3600, sofar, cnt = 93392, t = 13h00, #completed: 2641383 of 6675729, 39%, n: 115421009
+16 done: 2641389, sec: 3600, sofar, cnt = 93895, t = 13h00, #completed: 2641389 of 6675729, 39%, n: 136489023
+14 done: 2641387, sec: 3600, sofar, cnt = 93420, t = 13h00, #completed: 2641394 of 6675729, 39%, n: 131976661
+25 done: 2641388, sec: 3600, sofar, cnt = 93347, t = 13h00, #completed: 2641395 of 6675729, 39%, n: 131812097
+20 done: 2641398, sec: 3600, sofar, cnt = 94593, t = 13h00, #completed: 2641396 of 6675729, 39%, n: 116618058
+18 done: 2641395, sec: 3600, sofar, cnt = 94633, t = 13h00, #completed: 2641410 of 6675729, 39%, n: 178266979
+10 done: 2641420, sec: 3600, sofar, cnt = 93537, t = 13h00, #completed: 2641418 of 6675729, 39%, n: 124744927
+12 done: 2893989, sec: 3600, sofar, cnt = 102802, t = 14h00, #completed: 2893992 of 6675729, 43%, n: 111079899
+8 done: 2894006, sec: 3600, sofar, cnt = 102421, t = 14h00, #completed: 2894000 of 6675729, 43%, n: 128968976
+5 done: 2893998, sec: 3600, sofar, cnt = 104854, t = 14h00, #completed: 2894001 of 6675729, 43%, n: 145948557
+2 done: 2893997, sec: 3600, sofar, cnt = 103803, t = 14h00, #completed: 2894003 of 6675729, 43%, n: 144898863
+13 done: 2894010, sec: 3600, sofar, cnt = 102002, t = 14h00, #completed: 2894010 of 6675729, 43%, n: 154173804
+1 done: 2894015, sec: 3600, sofar, cnt = 103692, t = 14h00, #completed: 2894013 of 6675729, 43%, n: 98639359
+19 done: 2894011, sec: 3600, sofar, cnt = 104496, t = 14h00, #completed: 2894016 of 6675729, 43%, n: 129286623
+21 done: 2894020, sec: 3600, sofar, cnt = 105172, t = 14h00, #completed: 2894017 of 6675729, 43%, n: 116462267
+3 done: 2894013, sec: 3600, sofar, cnt = 104527, t = 14h00, #completed: 2894019 of 6675729, 43%, n: 110249416
+6 done: 2894016, sec: 3600, sofar, cnt = 105136, t = 14h00, #completed: 2894020 of 6675729, 43%, n: 120558963
+9 done: 2894014, sec: 3600, sofar, cnt = 102149, t = 14h00, #completed: 2894022 of 6675729, 43%, n: 144067238
+22 done: 2894025, sec: 3600, sofar, cnt = 104974, t = 14h00, #completed: 2894024 of 6675729, 43%, n: 101083625
+15 done: 2894023, sec: 3600, sofar, cnt = 103202, t = 14h00, #completed: 2894025 of 6675729, 43%, n: 109801827
+23 done: 2894026, sec: 3600, sofar, cnt = 102505, t = 14h00, #completed: 2894031 of 6675729, 43%, n: 115006734
+11 done: 2894024, sec: 3600, sofar, cnt = 102562, t = 14h00, #completed: 2894033 of 6675729, 43%, n: 150610942
+0 done: 2894050, sec: 3600, sofar, cnt = 103651, t = 14h00, #completed: 2894041 of 6675729, 43%, n: 76618098
+4 done: 2894034, sec: 3600, sofar, cnt = 104282, t = 14h00, #completed: 2894044 of 6675729, 43%, n: 96703661
+27 done: 2894036, sec: 3600, sofar, cnt = 102684, t = 14h00, #completed: 2894047 of 6675729, 43%, n: 149926423
+26 done: 2894033, sec: 3600, sofar, cnt = 102335, t = 14h00, #completed: 2894049 of 6675729, 43%, n: 139211216
+17 done: 2894042, sec: 3600, sofar, cnt = 103822, t = 14h00, #completed: 2894050 of 6675729, 43%, n: 118398225
+7 done: 2894035, sec: 3600, sofar, cnt = 102927, t = 14h00, #completed: 2894051 of 6675729, 43%, n: 110025579
+16 done: 2894038, sec: 3600, sofar, cnt = 102906, t = 14h00, #completed: 2894052 of 6675729, 43%, n: 145516571
+24 done: 2894039, sec: 3600, sofar, cnt = 102637, t = 14h00, #completed: 2894057 of 6675729, 43%, n: 143873286
+20 done: 2894057, sec: 3600, sofar, cnt = 103564, t = 14h00, #completed: 2894062 of 6675729, 43%, n: 127255276
+14 done: 2894058, sec: 3600, sofar, cnt = 102414, t = 14h00, #completed: 2894067 of 6675729, 43%, n: 136841517
+18 done: 2894061, sec: 3600, sofar, cnt = 103718, t = 14h00, #completed: 2894070 of 6675729, 43%, n: 122636615
+25 done: 2894073, sec: 3600, sofar, cnt = 102307, t = 14h00, #completed: 2894076 of 6675729, 43%, n: 138821432
+10 done: 2894080, sec: 3600, sofar, cnt = 102501, t = 14h00, #completed: 2894086 of 6675729, 43%, n: 129256677
