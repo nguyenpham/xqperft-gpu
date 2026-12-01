@@ -1,6 +1,7 @@
 // launcher.cpp - GPU init, TT allocation, CPU recursion above the GPU launch
 // depth, CPU-only perft. Ported from perft_gpu_2026's launcher.cu.
 #include <map>
+#include <unordered_map>
 #include <string.h>
 #include <string>
 #include <cuda_runtime.h>
@@ -307,6 +308,35 @@ static std::vector<std::string> splitWords(const char *line)
     return w;
 }
 
+static bool g_inTree = false;   // inside a tree-mode unit: no root / ply checkpoints
+
+// The progress file's first line "#fen <fen>": written when the file is new, checked otherwise.
+static void checkProgressFen()
+{
+    FILE *f = fopen(g_progressFile.c_str(), "r");
+    if (!f)
+    {
+        f = fopen(g_progressFile.c_str(), "w");
+        if (!f) { fprintf(stderr, "cannot write the progress file %s\n", g_progressFile.c_str()); exit(1); }
+        fprintf(f, "#fen %s\n", g_progressFen.c_str());
+        fclose(f);
+        return;
+    }
+    char line[512];
+    while (fgets(line, sizeof(line), f))
+    {
+        if (strncmp(line, "#fen ", 5)) continue;
+        std::string fen(line + 5);
+        while (!fen.empty() && (fen.back() == '\n' || fen.back() == '\r')) fen.pop_back();
+        if (fen != g_progressFen)
+        {
+            fprintf(stderr, "progress file %s is for another position (%s)\n", g_progressFile.c_str(), fen.c_str());
+            exit(1);
+        }
+    }
+    fclose(f);
+}
+
 static void loadProgress(int depth)
 {
     g_resumed.clear();
@@ -336,6 +366,7 @@ static void loadProgress(int depth)
             continue;
         }
         auto w = splitWords(line);
+        if (w.size() == 6 && w[1][0] == 't') continue;   // tree-mode line
         uint128 c;
         // d m1 [m2] count ok; old format (root moves only): d m1 count
         bool ok = (w.size() == 4 || w.size() == 5) && w.back() == "ok" && parseU128(w[w.size() - 2].c_str(), c);
@@ -428,7 +459,7 @@ static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, HashPair
             uint128 sub;
             bool atRoot = (depth == g_rootDepth);
             int ply = g_rootDepth - depth + 1;                    // ply of this move (1 = root move)
-            bool ckpt = !g_progressFile.empty() && ply <= g_ckptPlies;
+            bool ckpt = !g_progressFile.empty() && !g_inTree && ply <= g_ckptPlies;
             std::string mvName = (atRoot || ckpt) ? moveName(*pos, side, moves[i]) : std::string();
             std::string key;
             if (ckpt)
@@ -488,10 +519,275 @@ static void printResult(int depth, const uint128 &r, double secs)
     fflush(stdout);
 }
 
+
+// -------------------------------------------------------------------------
+// Tree mode (-tree K), as NhatMinh's perft does it (perft_createInitList):
+// first the whole tree of the first K plies is walked on the CPU and every
+// position at ply K is put in a table keyed by its exact board (90 squares
+// + side to move; a position and its left-right mirror are one entry, the
+// smaller of the two boards). Each unique position is then counted ONCE
+// (perft depth-K, through the usual CPU recursion + GPU subtrees and TTs)
+// and its count is multiplied by how many paths reach it (per root move,
+// so the root-move table is exact too). No hash is involved in the merge:
+// two entries are the same position only when their boards are equal.
+//
+// The units are the unique positions, in the order they are first reached
+// (deterministic for a FEN and K). With -progress every finished unit is
+// appended as "<depth> t<K> <index> <board hash> <count> ok" and read back
+// on a restart: a finished unit is never counted again, whatever the TT
+// state (the TTs still merge deeper transpositions inside a run). The board
+// hash (FNV-1a of the canonical board) guards the index: a line whose hash
+// does not match the unit at that index is refused.
+// -------------------------------------------------------------------------
+int g_treePlies = 0;
+
+struct TreeUnit
+{
+    XQPos pos;
+    int side;
+    uint64 boardHash;
+    uint64 paths;                                   // all paths from the root to it
+    std::vector<std::pair<int, uint64>> perRoot;    // (root move index, paths)
+};
+
+static std::string boardKey(const XQPos &p, int side, bool mirror)
+{
+    std::string b(91, '\0');
+    for (int i = 0; i < 32; i++)
+    {
+        int s = slotSq(p.w, i);
+        if (s == SQ_NONE) continue;
+        if (mirror) s = mirrorSq(s);
+        b[s] = (char)(1 + (i >> 4) * 8 + slotType(i & 15));
+    }
+    b[90] = (char)side;
+    return b;
+}
+
+static uint64 fnv1a(const std::string &s)
+{
+    uint64 h = 0xCBF29CE484222325ULL;
+    for (unsigned char c : s) { h ^= c; h *= 0x100000001B3ULL; }
+    return h;
+}
+
+// r += a * b (64 x 64 -> 128 bits)
+static void addProduct(uint128 &r, uint64 a, uint64 b)
+{
+    uint64 aLo = a & 0xFFFFFFFFULL, aHi = a >> 32, bLo = b & 0xFFFFFFFFULL, bHi = b >> 32;
+    uint64 ll = aLo * bLo, lh = aLo * bHi, hl = aHi * bLo, hh = aHi * bHi;
+    uint64 mid = (ll >> 32) + (lh & 0xFFFFFFFFULL) + (hl & 0xFFFFFFFFULL);
+    uint128 p;
+    p.lo = (ll & 0xFFFFFFFFULL) | (mid << 32);
+    p.hi = hh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+    r += p;
+}
+
+static void treeWalk(const XQPos &pos, int side, int plies, int rootIdx,
+                     std::unordered_map<std::string, uint32_t> &index, std::vector<TreeUnit> &units, uint64 &paths)
+{
+    XQWork w;
+    loadWork(pos, w);
+    CMove moves[MAX_MOVES];
+    int n = generateMovesC(w, side, moves);
+    for (int i = 0; i < n; i++)
+    {
+        XQWork c = w;
+        makeMoveC(c, side, moves[i]);
+        XQPos cp;
+        storeWork(c, cp);
+        if (plies > 1) { treeWalk(cp, side ^ 1, plies - 1, rootIdx, index, units, paths); continue; }
+        paths++;
+        std::string k = boardKey(cp, side ^ 1, false), m = boardKey(cp, side ^ 1, true);
+        const std::string &key = (m < k) ? m : k;
+        auto it = index.find(key);
+        uint32_t u;
+        if (it == index.end())
+        {
+            u = (uint32_t)units.size();
+            index.emplace(key, u);
+            TreeUnit t;
+            t.pos = cp;
+            t.side = side ^ 1;
+            t.boardHash = fnv1a(key);
+            t.paths = 0;
+            units.push_back(t);
+        }
+        else
+            u = it->second;
+        TreeUnit &t = units[u];
+        t.paths++;
+        if (!t.perRoot.empty() && t.perRoot.back().first == rootIdx) t.perRoot.back().second++;
+        else t.perRoot.push_back({rootIdx, 1});
+    }
+}
+
+static void perftTree(const XQPos *pos, int side, int depth)
+{
+    const int K = g_treePlies;
+    Timer timer;
+    timer.start();
+    XQWork w;
+    loadWork(*pos, w);
+    CMove rootMoves[MAX_MOVES];
+    int nRoot = generateMovesC(w, side, rootMoves);
+    std::vector<std::string> rootNames;
+    std::unordered_map<std::string, uint32_t> index;
+    index.reserve(1 << 20);
+    std::vector<TreeUnit> units;
+    uint64 paths = 0;
+    for (int r = 0; r < nRoot; r++)
+    {
+        rootNames.push_back(moveName(*pos, side, rootMoves[r]));
+    }
+    {
+        // walk K plies; the root move index is known only at ply 1, so walk each root move separately
+        for (int r = 0; r < nRoot; r++)
+        {
+            XQWork c = w;
+            makeMoveC(c, side, rootMoves[r]);
+            XQPos cp;
+            storeWork(c, cp);
+            if (K == 1)
+            {
+                paths++;
+                std::string k = boardKey(cp, side ^ 1, false), m = boardKey(cp, side ^ 1, true);
+                const std::string &key = (m < k) ? m : k;
+                auto it = index.find(key);
+                uint32_t u;
+                if (it == index.end())
+                {
+                    u = (uint32_t)units.size();
+                    index.emplace(key, u);
+                    TreeUnit t;
+                    t.pos = cp; t.side = side ^ 1; t.boardHash = fnv1a(key); t.paths = 0;
+                    units.push_back(t);
+                }
+                else
+                    u = it->second;
+                units[u].paths++;
+                units[u].perRoot.push_back({r, 1});
+            }
+            else
+                treeWalk(cp, side ^ 1, K - 1, r, index, units, paths);
+        }
+    }
+    index.clear();
+    index.rehash(0);
+    printf("  tree of %d plies: %llu paths, %zu unique positions (mirrors merged), %.1f%% counted, %.1f s\n", K,
+           (unsigned long long)paths, units.size(), 100.0 * units.size() / (paths ? paths : 1), timer.sinceStart());
+    fflush(stdout);
+
+    // checkpoint: read finished units back
+    std::vector<uint128> unitCount(units.size());
+    std::vector<char> done(units.size(), 0);
+    size_t nDone = 0;
+    FILE *pf = nullptr;
+    if (!g_progressFile.empty())
+    {
+        checkProgressFen();   // creates the file with its #fen line, or checks the #fen line
+        FILE *f = fopen(g_progressFile.c_str(), "r");
+        char line[512];
+        int bad = 0;
+        std::string tag = "t" + std::to_string(K);
+        while (f && fgets(line, sizeof(line), f))
+        {
+            auto wds = splitWords(line);
+            if (wds.size() != 6 || wds[1] != tag || atoi(wds[0].c_str()) != depth) continue;
+            uint128 c;
+            size_t u = (size_t)strtoull(wds[2].c_str(), nullptr, 10);
+            uint64 h = strtoull(wds[3].c_str(), nullptr, 16);
+            if (wds[5] != "ok" || !parseU128(wds[4].c_str(), c)) { bad++; continue; }
+            if (u >= units.size() || units[u].boardHash != h)
+            {
+                fprintf(stderr, "progress line for unit %zu does not match this tree (hash %s): refused\n", u, wds[3].c_str());
+                exit(1);
+            }
+            if (!done[u]) { done[u] = 1; unitCount[u] = c; nDone++; }
+        }
+        if (f) fclose(f);
+        if (nDone) printf("  resumed %zu of %zu units from %s\n", nDone, units.size(), g_progressFile.c_str());
+        if (bad) printf("  %d unreadable progress lines ignored (cut while being written)\n", bad);
+        pf = fopen(g_progressFile.c_str(), "a");
+        if (!pf) { fprintf(stderr, "cannot append to the progress file %s\n", g_progressFile.c_str()); exit(1); }
+    }
+
+    HashPair dummy{};
+    int savedRoot = g_rootDepth;
+    g_rootDepth = 0;              // no root / ply-2 lines inside a unit
+    g_inTree = true;
+    double lastPrint = timer.sinceStart(), lastStopCheck = lastPrint;
+    size_t doneAtStart = nDone, newDone = 0;
+    for (size_t u = 0; u < units.size(); u++)
+    {
+        if (done[u]) continue;
+        double now = timer.sinceStart();
+        if (now - lastStopCheck >= 10) { lastStopCheck = now; if (pf) fflush(pf); checkStop(); }
+        const TreeUnit &t = units[u];
+        HashPair h = g_useTT ? computeHashPair(t.pos, t.side) : dummy;
+        uint128 c = perft_cpu_recurse(&t.pos, t.side, depth - K, h, preAllocatedBufferHost, g_preAllocatedMemorySize);
+        unitCount[u] = c;
+        done[u] = 1;
+        nDone++;
+        newDone++;
+        if (pf)
+        {
+            char buf[48];
+            c.toDecimalString(buf, sizeof(buf));
+            fprintf(pf, "%d t%d %zu %016llx %s ok\n", depth, K, u, (unsigned long long)t.boardHash, buf);
+            fflush(pf);
+        }
+        now = timer.sinceStart();
+        if (now - lastPrint >= 60 || nDone == units.size())
+        {
+            lastPrint = now;
+            double rate = newDone / (now > 0 ? now : 1);
+            double eta = rate > 0 ? (units.size() - nDone) / rate : 0;
+            printf("  [%9.1f s] units %zu / %zu (%.2f%%), this session %zu, ETA %.1f h at this session's rate\n", now,
+                   nDone, units.size(), 100.0 * nDone / units.size(), newDone, eta / 3600);
+            fflush(stdout);
+        }
+    }
+    (void)doneAtStart;
+    if (pf) fclose(pf);
+    g_inTree = false;
+    g_rootDepth = savedRoot;
+
+    // totals and the root-move table
+    uint128 total;
+    std::vector<uint128> perRoot(nRoot);
+    for (size_t u = 0; u < units.size(); u++)
+    {
+        const uint128 &c = unitCount[u];
+        for (auto &pr : units[u].perRoot)
+        {
+            // c * paths, c up to 128 bits: (c.hi * m) << 64 + c.lo * m
+            uint128 part;
+            addProduct(part, c.lo, pr.second);
+            part.hi += c.hi * pr.second;
+            perRoot[pr.first] += part;
+        }
+    }
+    for (int r = 0; r < nRoot; r++)
+    {
+        char buf[48];
+        perRoot[r].toDecimalString(buf, sizeof(buf));
+        printf("  root move %2d/%d %s: %s\n", r + 1, nRoot, rootNames[r].c_str(), buf);
+        total += perRoot[r];
+    }
+    timer.stop();
+    printResult(depth, total, timer.elapsed());
+}
+
 void perftLauncher(const XQPos *pos, int side, int depth, int launchDepth, bool divide)
 {
     (void)launchDepth;
     HashPair rootHash = g_useTT ? computeHashPair(*pos, side) : HashPair{};
+    if (g_treePlies > 0 && depth > g_treePlies)
+    {
+        perftTree(pos, side, depth);   // prints its own root-move table and result
+        return;
+    }
     g_rootDepth = depth;
     loadProgress(depth);
     Timer timer;

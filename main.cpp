@@ -22,6 +22,8 @@ static void usage()
         "                (plies 1 and 2, see -ckply) is appended, and read back on restart\n"
         "  -ckply <n>    checkpoint plies (default 2: about 2,000 units in the start position)\n"
         "  -stop <f>     if this file exists the run exits cleanly at the next checkpoint (resume later)\n"
+        "  -tree <k>     count every unique position at ply k once (exact board, mirrors merged) and\n"
+        "                multiply by its paths; -progress then checkpoints per unique position\n"
         "  -seed <n>     other Zobrist keys (default 0 = the original ones): verify a result with another hash\n"
         "  -divide       print the count of every root move at the last depth\n"
         "  -nott         no transposition tables (raw move generation speed)\n"
@@ -34,7 +36,7 @@ static void usage()
 }
 
 extern std::string g_progressFile, g_stopFile, g_progressFen;
-extern int g_ckptPlies;
+extern int g_ckptPlies, g_treePlies;
 
 int main(int argc, char **argv)
 {
@@ -58,6 +60,7 @@ int main(int argc, char **argv)
         else if (a == "-progress") g_progressFile = next();
         else if (a == "-stop") g_stopFile = next();
         else if (a == "-ckply") g_ckptPlies = atoi(next());
+        else if (a == "-tree") g_treePlies = atoi(next());
         else if (a == "-seed") g_zobristSeed = strtoull(next(), nullptr, 0);
         else if (a == "-dtt") g_deviceTTBudgetMB = atoi(next());
         else if (a == "-htt") g_hostTTBudgetMB = atoi(next());

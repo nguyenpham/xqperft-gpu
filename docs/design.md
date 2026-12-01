@@ -144,6 +144,43 @@ code 3 (nothing lost). The TTs are not saved, so a resumed run rebuilds them (sl
 Tested 2026-12-01 on start perft 9 (-ckply 2): stopped after 7 root moves and 184 ply-2 units,
 a half-written line added by hand, resumed: same total 352,226,653,990,275 and the cut line ignored.
 
+### Tree mode (`-tree K`), as NhatMinh's perft
+
+NhatMinh's perft (`perft_createInitList`) first builds the tree of the first plies, keeps every
+position once (mirror images merged) with the list of root moves leading to it, counts each unique
+position once and adds the counts up by multiplicity. `-tree K` does the same here:
+
+1. The K-ply tree is walked on the CPU. Each position at ply K gets a key: its exact board (90 squares,
+   piece colour + type) and side to move; the key of its mirror image too, and the smaller one is used.
+   No hash: two paths share a unit only when their boards are equal. (The slot layout is not used: two
+   rooks that changed places give different slots but the same board.)
+2. Units are the unique positions in the order they are first reached (deterministic for a FEN and K).
+   Each holds its number of paths per root move.
+3. Each unit is counted once (`perft_cpu_recurse`, depth - K: CPU recursion with the host TTs, GPU subtrees
+   below the launch depth), so the TTs still merge deeper transpositions inside a run.
+4. Total = sum of count x paths (128 bits); the root-move table comes from the per-root paths.
+
+With `-progress`, every finished unit is one line `<depth> t<K> <index> <board hash> <count> ok` (file
+kept open, flushed per line). On a restart the finished units are read back and never counted again,
+whatever the TT state: with the ply checkpoint (`-ckply`), a position reached by two root moves was found
+again only through the TT, which is empty after a restart. The board hash (FNV-1a of the unit's key) guards
+the index: a line that does not match the unit at its index is refused. `-stop` is looked at every 10 s.
+
+Start position (exact, mirrors merged):
+
+| K | paths | unique positions | share counted |
+|---:|---:|---:|---:|
+| 1 | 44 | 23 | 52.3 % |
+| 2 | 1,920 | 962 | 50.1 % |
+| 3 | 79,666 | 21,161 | 26.6 % |
+| 4 | 3,290,240 | 461,460 | 14.0 % |
+
+Within one run the host TTs already merge the same positions (lossless, never evicted, up to their size),
+so tree mode does not make a single uninterrupted run much faster; it makes the merge exact and keeps it
+across stops and restarts, and keeps it when a TT is full (new entries are dropped then). Tiny units are
+slow (one GPU call each): K should leave units of at least perft 7-8 (perft 12: K = 4, units of perft 8).
+Checked: start perft 7 and 8 with K = 1, 2, 3 give the known counts; K = 4 (perft 7) with a stop and a resume: see results.md §4.
+
 ### Other hash keys (`-seed`)
 
 `-seed N` xors `N * 0xD1B54A32D192ED03` into the two splitmix64 seeds of the Zobrist key sets, so

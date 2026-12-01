@@ -21,7 +21,7 @@ All 11 positions of the CPW page agree with the published node counts at every d
 | perft 9 | 352,226,653,990,275 | 38 s | |
 | perft 10 | 14,187,549,274,751,861 | 801 s | = CPW, = NhatMinh |
 | perft 11 | **574,296,285,263,222,597** | 16,758 s (4 h 39 min) | new (CPW stops at 10); root moves add up, mirror pairs equal |
-| perft 12 | running since 2026-12-01 (after the perft 11 check with other hash keys; about 3.5-4 days) | | resumable: `runs/run11v12.py`, task "xqperft 11 verify + 12" |
+| perft 12 | to run after the perft 11 check with other hash keys (2026-12-01), tree mode `-tree 4`; about 3.5-4 days | | resumable: `runs/run11v12.py`, task "xqperft 11 verify + 12" |
 
 Raw move generation (no transposition tables): about 175 G nodes/s (start perft 7).
 Times are with `-ld 7 -htt 10000`, depths 1..n computed in one run (the tables of a depth help the
@@ -37,6 +37,9 @@ xqperft_gpu [<fen>|startpos] <depth> [options]
                 back, not searched again
   -ckply <n>    checkpoint plies (default 2; 1 = root moves only)
   -stop <f>     exit cleanly before the next checkpoint unit when this file exists (exit code 3)
+  -tree <k>     tree mode (as NhatMinh): build the k-ply tree, merge every ply-k position with its
+                transpositions and mirror (exact board compare), count each unique one once and
+                multiply by its paths; with -progress, one checkpoint line per unique position
   -seed <n>     other Zobrist keys (default 0): check a result against hash collisions
   -divide       counts of every root move at the last depth
   -nott         no transposition tables (raw move generation)

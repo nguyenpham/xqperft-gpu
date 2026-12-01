@@ -105,7 +105,9 @@ middle calculation thus it can stop and resume at anytime". Driver `runs/run11v1
 1. `xqperft_gpu startpos 11 -from 11 -ld 7 -seed 11 -htt 6000 -leaftt 0.30 -progress runs/start11-seed11.progress`:
    other Zobrist keys, a smaller host TT (3.5 GB TT[7] instead of 7 GB) and another device leaf share than the
    first run. Log `runs/start11-seed11.log`. Result: *running* (started 14:44).
-2. Only if the two totals are equal: `xqperft_gpu startpos 12 -from 12 -ld 7 -htt 8000 -progress
-   runs/start12.progress`, log `runs/start12.log`. Checkpointed per reply to a root move (design.md,
-   Checkpoint): stop with `runs/STOP` (or end the task, or reboot), resume by deleting `runs/STOP` and running
-   the task again.
+2. Only if the two totals are equal: `xqperft_gpu startpos 12 -from 12 -ld 7 -tree 4 -htt 8000 -progress
+   runs/start12-tree4.progress`, log `runs/start12.log`. Tree mode (design.md): the owner, the same day, "Make
+   sure to not calculate redundantly. In Nhatminh Perft, it builds a small tree first and check to save any
+   redundant one": every ply-4 position is counted once (461,460 of 3,290,240 paths), and each one is a
+   checkpoint line. Stop with `runs/STOP` (or end the task, or reboot), resume by deleting `runs/STOP` and
+   running the task again.
