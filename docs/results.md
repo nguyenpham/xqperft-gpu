@@ -111,3 +111,7 @@ middle calculation thus it can stop and resume at anytime". Driver `runs/run11v1
    redundant one": every ply-4 position is counted once (461,460 of 3,290,240 paths), and each one is a
    checkpoint line. Stop with `runs/STOP` (or end the task, or reboot), resume by deleting `runs/STOP` and
    running the task again.
+
+Test of tree mode with a stop (2026-12-01, while the perft 11 check shared the GPU): start perft 7 with
+`-tree 4` (461,460 units of perft 3), stopped by the stop file after 31,267 units, a half-written line added by hand,
+resumed: 31,267 units read back, the cut line ignored, total 217,154,523,878 (= CPW).
