@@ -20,7 +20,7 @@ Depth 11 is new: the CPW page stops at 10. How much it can be trusted:
   with the same transposition tables, in the same run;
 * the 44 root moves below add up to the total, and every pair of mirror-image root moves (a0a1 / i0i1,
   b0c2 / h0g2, ...) has exactly the same count;
-* a second run with other Zobrist keys and other TT sizes (2026-12-01, §4). A TT collision would change the
+* a second run with other Zobrist keys and other TT sizes gives the same total (2026-12-01, §4). A TT collision would change the
   total slightly; the 128-bit keys (64-bit index, 64-bit check per entry) make that very unlikely, not
   impossible, and a second run with other keys rules it out.
 
@@ -104,7 +104,7 @@ middle calculation thus it can stop and resume at anytime". Driver `runs/run11v1
 
 1. `xqperft_gpu startpos 11 -from 11 -ld 7 -seed 11 -htt 6000 -leaftt 0.30 -progress runs/start11-seed11.progress`:
    other Zobrist keys, a smaller host TT (3.5 GB TT[7] instead of 7 GB) and another device leaf share than the
-   first run. Log `runs/start11-seed11.log`. Result: *running* (started 14:44).
+   first run. Log `runs/start11-seed11.log`. Result: **574,296,285,263,222,597 in 16,595 s, the same** (ended 19:21).
 2. Only if the two totals are equal: `xqperft_gpu startpos 12 -from 12 -ld 7 -tree 4 -htt 8000 -progress
    runs/start12-tree4.progress`, log `runs/start12.log`. Tree mode (design.md): the owner, the same day, "Make
    sure to not calculate redundantly. In Nhatminh Perft, it builds a small tree first and check to save any
