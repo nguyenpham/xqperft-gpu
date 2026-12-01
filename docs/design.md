@@ -122,17 +122,34 @@ remaining depth; nothing is ever evicted) and calls the GPU for each subtree. A 
 out of BFS memory returns "OOM", the host recurses one ply deeper instead and lowers the launch
 depth (results of a failed call are never used).
 
-### Root-move checkpoint (`-progress`)
+### Checkpoint (`-progress`, `-ckply`, `-stop`)
 
-Start perft 12 takes days, so a stop (reboot, power cut, driver reset) must not lose it. With
-`-progress <file>` every finished root move is appended to the file as `<depth> <move> <count>`
-(opened, written and closed per line, so a crash loses at most the root move being searched).
-When a depth starts, the lines of that depth are read back; those root moves are not searched
-again, and their count is also put into the host TT of the child's remaining depth, so the
-mirror twin of a finished root move is still free. Only the root level is checkpointed: the TTs
-are not saved, so a resumed run rebuilds them (slower for the first root moves). Tested on start
-perft 8: a full run, then a run from a file holding the first 20 of 44 lines, give the same total
-and the same 44 lines.
+Start perft 12 takes days, so a stop (reboot, power cut, driver reset, or the owner needing the GPU)
+must not lose it. With `-progress <file>` every finished unit is appended to the file as
+`<depth> <move ply 1> [<move ply 2>] <count> ok` (opened, written, flushed and closed per line).
+Units are the root moves and, with `-ckply 2` (the default since 2026-12-01), every reply to a root
+move: in the start position about 2,000 of them, each a perft 10 for perft 12 (a few minutes), so a
+hard stop loses at most a few minutes. When a depth starts, the lines of that depth are read back;
+those units are not searched again, and their count is put into the host TT of the remaining depth,
+so the mirror twin of a finished unit is still free. Safety:
+
+* a line without the trailing `ok` (cut while being written) is ignored, never read as a smaller count;
+* the first line `#fen <fen>` ties the file to its position; a file of another position is refused;
+* old files (root lines `<depth> <move> <count>`, before 2026-12-01) are still read;
+* the counts do not depend on the hash keys or TT sizes, so a run can be resumed with other `-seed`,
+  `-htt`, `-dtt` values.
+
+`-stop <file>`: before each new unit the program looks for the file and, if it is there, exits with
+code 3 (nothing lost). The TTs are not saved, so a resumed run rebuilds them (slower for a while).
+Tested 2026-12-01 on start perft 9 (-ckply 2): stopped after 7 root moves and 184 ply-2 units,
+a half-written line added by hand, resumed: same total 352,226,653,990,275 and the cut line ignored.
+
+### Other hash keys (`-seed`)
+
+`-seed N` xors `N * 0xD1B54A32D192ED03` into the two splitmix64 seeds of the Zobrist key sets, so
+every TT index and every 64-bit check key changes. A result found again with another seed (and
+other TT sizes, so other slots and other replacement) cannot be the work of a hash collision of
+the first run, unless both collide to the same total.
 
 ### Fix made in the port
 

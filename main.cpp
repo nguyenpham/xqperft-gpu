@@ -18,7 +18,11 @@ static void usage()
     printf(
         "Usage: xqperft_gpu [<fen>|startpos] <depth> [options]\n"
         "  -from <d>     first depth to compute (default 1; depths from..depth are printed)\n"
-        "  -progress <f> checkpoint file: finished root moves are appended, and read back on restart\n"
+        "  -progress <f> checkpoint file: every finished root move and every finished reply to a root move\n"
+        "                (plies 1 and 2, see -ckply) is appended, and read back on restart\n"
+        "  -ckply <n>    checkpoint plies (default 2: about 2,000 units in the start position)\n"
+        "  -stop <f>     if this file exists the run exits cleanly at the next checkpoint (resume later)\n"
+        "  -seed <n>     other Zobrist keys (default 0 = the original ones): verify a result with another hash\n"
         "  -divide       print the count of every root move at the last depth\n"
         "  -nott         no transposition tables (raw move generation speed)\n"
         "  -dtt <MB>     device TT budget (default: 95%% of the free VRAM after the BFS buffer)\n"
@@ -29,7 +33,8 @@ static void usage()
         "  -cpu          CPU only (no GPU)\n");
 }
 
-extern std::string g_progressFile;
+extern std::string g_progressFile, g_stopFile, g_progressFen;
+extern int g_ckptPlies;
 
 int main(int argc, char **argv)
 {
@@ -51,6 +56,9 @@ int main(int argc, char **argv)
         else if (a == "-ld") ldOverride = atoi(next());
         else if (a == "-from") fromDepth = atoi(next());
         else if (a == "-progress") g_progressFile = next();
+        else if (a == "-stop") g_stopFile = next();
+        else if (a == "-ckply") g_ckptPlies = atoi(next());
+        else if (a == "-seed") g_zobristSeed = strtoull(next(), nullptr, 0);
         else if (a == "-dtt") g_deviceTTBudgetMB = atoi(next());
         else if (a == "-htt") g_hostTTBudgetMB = atoi(next());
         else if (a == "-bfs") g_bfsBudgetMB = atoi(next());
@@ -70,6 +78,8 @@ int main(int argc, char **argv)
     std::string err;
     if (!readFEN(fen.c_str(), &pos, &side, &err)) { fprintf(stderr, "FEN error: %s\n", err.c_str()); return 1; }
     printf("xqperft-gpu  FEN: %s\n", fen.c_str());
+    g_progressFen = fen;
+    if (g_zobristSeed) printf("Zobrist seed %llu (not the default keys)\n", (unsigned long long)g_zobristSeed);
     printBoard(pos, side);
 
     if (cpuMode)

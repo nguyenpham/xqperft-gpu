@@ -2,6 +2,7 @@
 #include "zobrist.h"
 
 ZobristKeys h_zob[2];
+uint64 g_zobristSeed = 0;   // -seed: xored into both key-set seeds (0 = the original keys)
 
 static uint64 splitmix64(uint64 &x)
 {
@@ -16,7 +17,9 @@ void initZobrist()
     const uint64 seeds[2] = {0x5851F42D4C957F2DULL, 0x2545F4914F6CDD1DULL};
     for (int set = 0; set < 2; set++)
     {
-        uint64 x = seeds[set];
+        // -seed N gives an entirely different set of keys, so the TT indexes and the 128-bit
+        // verification keys differ: a run with another seed checks a result against hash collisions.
+        uint64 x = seeds[set] ^ (g_zobristSeed * 0xD1B54A32D192ED03ULL);
         for (int sd = 0; sd < 2; sd++)
             for (int t = 0; t < NUM_TYPES; t++)
                 for (int s = 0; s < 90; s++)

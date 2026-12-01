@@ -20,13 +20,13 @@ Depth 11 is new: the CPW page stops at 10. How much it can be trusted:
   with the same transposition tables, in the same run;
 * the 44 root moves below add up to the total, and every pair of mirror-image root moves (a0a1 / i0i1,
   b0c2 / h0g2, ...) has exactly the same count;
-* not yet done: an independent check (another program, or this one with other Zobrist seeds). A TT collision
-  would change the total slightly; the 128-bit keys (64-bit index, 64-bit check per entry) make that very
-  unlikely, not impossible.
+* a second run with other Zobrist keys and other TT sizes (2026-12-01, §4). A TT collision would change the
+  total slightly; the 128-bit keys (64-bit index, 64-bit check per entry) make that very unlikely, not
+  impossible, and a second run with other keys rules it out.
 
 Perft 11 / perft 10: 40.5x the nodes, 20.9x the time (the tables help more with depth). Perft 12 (~2.3e19 nodes)
-would take ~3.5-4 days at that rate; the owner decided not to run it. It is resumable (`-progress`,
-`runs/chain12.cmd`) if it is ever wanted.
+would take ~3.5-4 days at that rate. The owner first decided not to run it (2026-11-29), then asked for it
+after the perft 11 check (2026-12-01, §4).
 
 GPU stats of the depth-11 iteration: 461,076 GPU calls (subtrees of 7 plies), 1.79e12 leaf threads (leaf TT hits
 39.9 %), 9.05e10 BFS positions (TT hits 29.6 %), the leaf kernel 96 % of GPU time, peak BFS memory 1.27 GB, no
@@ -95,3 +95,17 @@ NhatMinh's nodes, checks, captures and mates agree with CPW to depth 9. Its perf
 | 43 | g3g4 | 13,812,948,959,478,444 |
 | 44 | i3i4 | 15,992,389,741,502,885 |
 | | **total** | **574,296,285,263,222,597** |
+
+## 4. Perft 11 with other hash keys, then perft 12 (started 2026-12-01)
+
+The owner (2026-12-01): "Do Perft 11 with different hash to verify then do Perft 12. Make sure Perft 12 store
+middle calculation thus it can stop and resume at anytime". Driver `runs/run11v12.py`, scheduled task
+"xqperft 11 verify + 12" (hidden, normal user), status `runs/run11v12-status.txt`:
+
+1. `xqperft_gpu startpos 11 -from 11 -ld 7 -seed 11 -htt 6000 -leaftt 0.30 -progress runs/start11-seed11.progress`:
+   other Zobrist keys, a smaller host TT (3.5 GB TT[7] instead of 7 GB) and another device leaf share than the
+   first run. Log `runs/start11-seed11.log`. Result: *running* (started 14:44).
+2. Only if the two totals are equal: `xqperft_gpu startpos 12 -from 12 -ld 7 -htt 8000 -progress
+   runs/start12.progress`, log `runs/start12.log`. Checkpointed per reply to a root move (design.md,
+   Checkpoint): stop with `runs/STOP` (or end the task, or reboot), resume by deleting `runs/STOP` and running
+   the task again.

@@ -1,6 +1,8 @@
 // launcher.cpp - GPU init, TT allocation, CPU recursion above the GPU launch
 // depth, CPU-only perft. Ported from perft_gpu_2026's launcher.cu.
 #include <map>
+#include <string.h>
+#include <string>
 #include <cuda_runtime.h>
 #include <math.h>
 #include <stdio.h>
@@ -250,15 +252,28 @@ void setEffectiveLD(int ld) { g_effectiveLD = ld; }
 static int g_rootDepth = 0;
 
 // -------------------------------------------------------------------------
-// Root-move checkpoint (-progress <file>). A deep run (start perft 12 takes
-// days) can be stopped and restarted without losing finished root moves:
-// after every root move "<depth> <move> <count>" is appended to the file
-// (and flushed); at start the lines of the current depth are read back and
-// those root moves are not searched again. The file is plain text: delete it
-// to start from scratch.
+// Checkpoint (-progress <file>). A deep run (start perft 12 takes days) can be
+// stopped at any time (killed, rebooted, or cleanly with -stop <file>) and
+// restarted without losing finished work. Every finished unit is appended
+// (one line; the file is flushed and closed after each) as
+//     <depth> <move ply 1> [<move ply 2>] <count> ok
+// for the root moves (ply 1) and the replies to them (ply 2, -ckply 2, the
+// default): in the start position a ply-2 unit of perft 12 is a perft 10,
+// about 2,000 of them, a few minutes each, so a stop loses at most one.
+// At start the lines of the current depth are read back and those units are
+// not searched again (their counts also seed the host TT, so a mirror twin
+// of a finished unit is not searched again either). A line without its
+// trailing "ok" (cut by a crash while being written) is ignored. The first
+// line "#fen <fen>" ties the file to its position: another FEN is refused.
+// The counts do not depend on the hash keys or TT sizes, so a run may be
+// resumed with other -seed / -htt / -dtt values. Old files (root lines
+// "<depth> <move> <count>" without "ok") are still read. Plain text: delete
+// the file to start from scratch.
 // -------------------------------------------------------------------------
-std::string g_progressFile;
-static std::map<std::string, uint128> g_resumed;   // "<depth> <move>" -> count
+std::string g_progressFile, g_stopFile, g_progressFen;
+int g_ckptPlies = 2;
+static std::map<std::string, uint128> g_resumed;   // "<depth> <m1> [<m2>]" -> count
+static std::vector<std::string> g_path;            // move names from the root, plies 1..g_ckptPlies
 
 static bool parseU128(const char *s, uint128 &out)
 {
@@ -275,38 +290,91 @@ static bool parseU128(const char *s, uint128 &out)
     return true;
 }
 
+static std::vector<std::string> splitWords(const char *line)
+{
+    std::vector<std::string> w;
+    std::string cur;
+    for (const char *p = line; *p; p++)
+    {
+        if (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+        {
+            if (!cur.empty()) { w.push_back(cur); cur.clear(); }
+        }
+        else
+            cur += *p;
+    }
+    if (!cur.empty()) w.push_back(cur);
+    return w;
+}
+
 static void loadProgress(int depth)
 {
     g_resumed.clear();
     if (g_progressFile.empty()) return;
     FILE *f = fopen(g_progressFile.c_str(), "r");
-    if (!f) return;
-    char line[256];
-    int n = 0;
+    if (!f)
+    {
+        f = fopen(g_progressFile.c_str(), "w");
+        if (!f) { fprintf(stderr, "cannot write the progress file %s\n", g_progressFile.c_str()); exit(1); }
+        fprintf(f, "#fen %s\n", g_progressFen.c_str());
+        fclose(f);
+        return;
+    }
+    char line[512];
+    int n1 = 0, n2 = 0, bad = 0;
     while (fgets(line, sizeof(line), f))
     {
-        int d;
-        char mv[32], num[64];
-        uint128 c;
-        if (sscanf(line, "%d %31s %63s", &d, mv, num) == 3 && d == depth && parseU128(num, c))
+        if (!strncmp(line, "#fen ", 5))
         {
-            g_resumed[std::to_string(d) + " " + mv] = c;
-            n++;
+            std::string fen(line + 5);
+            while (!fen.empty() && (fen.back() == '\n' || fen.back() == '\r')) fen.pop_back();
+            if (fen != g_progressFen)
+            {
+                fprintf(stderr, "progress file %s is for another position (%s)\n", g_progressFile.c_str(), fen.c_str());
+                exit(1);
+            }
+            continue;
         }
+        auto w = splitWords(line);
+        uint128 c;
+        // d m1 [m2] count ok; old format (root moves only): d m1 count
+        bool ok = (w.size() == 4 || w.size() == 5) && w.back() == "ok" && parseU128(w[w.size() - 2].c_str(), c);
+        bool old = !ok && w.size() == 3 && parseU128(w[2].c_str(), c);
+        if (!ok && !old) { if (!w.empty()) bad++; continue; }
+        if (atoi(w[0].c_str()) != depth) continue;
+        std::string key = w[0] + " " + w[1];
+        if (ok && w.size() == 5) { key += " " + w[2]; n2++; }
+        else n1++;
+        g_resumed[key] = c;
     }
     fclose(f);
-    if (n) printf("  resumed %d root moves of depth %d from %s\n", n, depth, g_progressFile.c_str());
+    if (n1 || n2) printf("  resumed %d root moves and %d ply-2 units of depth %d from %s\n", n1, n2, depth, g_progressFile.c_str());
+    if (bad) printf("  %d unreadable progress lines ignored (cut while being written)\n", bad);
+    fflush(stdout);
 }
 
-static void saveProgress(int depth, const std::string &mv, const uint128 &c)
+static void saveProgress(const std::string &key, const uint128 &c)
 {
     if (g_progressFile.empty()) return;
     FILE *f = fopen(g_progressFile.c_str(), "a");
-    if (!f) return;
+    if (!f) { fprintf(stderr, "cannot append to the progress file %s\n", g_progressFile.c_str()); return; }
     char buf[48];
     c.toDecimalString(buf, sizeof(buf));
-    fprintf(f, "%d %s %s\n", depth, mv.c_str(), buf);
+    fprintf(f, "%s %s ok\n", key.c_str(), buf);
+    fflush(f);
     fclose(f);
+}
+
+static void checkStop()
+{
+    if (g_stopFile.empty()) return;
+    FILE *f = fopen(g_stopFile.c_str(), "r");
+    if (!f) return;
+    fclose(f);
+    printf("  [%8.1f s] stop file %s found: exiting; finished units are in %s, run again to resume\n",
+           g_iterTimer.sinceStart(), g_stopFile.c_str(), g_progressFile.c_str());
+    fflush(stdout);
+    exit(3);
 }
 
 // Serial CPU recursion down to the launch depth, then one GPU BFS per node.
@@ -359,8 +427,18 @@ static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, HashPair
             storeWork(c, cp);
             uint128 sub;
             bool atRoot = (depth == g_rootDepth);
-            std::string mvName = atRoot ? moveName(*pos, side, moves[i]) : std::string();
-            auto it = atRoot ? g_resumed.find(std::to_string(depth) + " " + mvName) : g_resumed.end();
+            int ply = g_rootDepth - depth + 1;                    // ply of this move (1 = root move)
+            bool ckpt = !g_progressFile.empty() && ply <= g_ckptPlies;
+            std::string mvName = (atRoot || ckpt) ? moveName(*pos, side, moves[i]) : std::string();
+            std::string key;
+            if (ckpt)
+            {
+                g_path.resize(ply - 1);
+                g_path.push_back(mvName);
+                key = std::to_string(g_rootDepth);
+                for (auto &m : g_path) key += " " + m;
+            }
+            auto it = ckpt ? g_resumed.find(key) : g_resumed.end();
             if (it != g_resumed.end())
             {
                 sub = it->second;   // checkpointed: also seed the host TT for the mirror twin
@@ -369,17 +447,22 @@ static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, HashPair
             }
             else
             {
+                if (ckpt && ply == g_ckptPlies) checkStop();      // only between units
                 sub = perft_cpu_recurse(&cp, side ^ 1, depth - 1, ch, gpuBuffer, bufferSize);
-                if (atRoot) saveProgress(depth, mvName, sub);
+                if (ckpt) saveProgress(key, sub);
             }
             count += sub;
-            // progress line for long runs: every subtree just below the root
-            if (atRoot && g_rootDepth >= 9)
+            // progress lines for long runs: every root move, and every reply to one from perft 11 on
+            if ((atRoot && g_rootDepth >= 9) || (ply == 2 && g_rootDepth >= 11))
             {
                 char buf[48];
                 sub.toDecimalString(buf, sizeof(buf));
-                printf("  [%8.1f s] root move %2d/%d %s: %s%s\n", g_iterTimer.sinceStart(), i + 1, n,
-                       mvName.c_str(), buf, it != g_resumed.end() ? " (resumed)" : "");
+                if (atRoot)
+                    printf("  [%8.1f s] root move %2d/%d %s: %s%s\n", g_iterTimer.sinceStart(), i + 1, n,
+                           mvName.c_str(), buf, it != g_resumed.end() ? " (resumed)" : "");
+                else
+                    printf("  [%8.1f s]     %s %2d/%d %s: %s%s\n", g_iterTimer.sinceStart(), g_path[0].c_str(), i + 1,
+                           n, mvName.c_str(), buf, it != g_resumed.end() ? " (resumed)" : "");
                 fflush(stdout);
             }
         }

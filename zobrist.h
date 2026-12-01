@@ -18,6 +18,7 @@ struct ZobristKeys
 };
 
 extern ZobristKeys h_zob[2];          // host copy (zobrist.cpp)
+extern uint64 g_zobristSeed;         // -seed (0 = original keys)
 void initZobrist();
 
 #if defined(__CUDACC__)
