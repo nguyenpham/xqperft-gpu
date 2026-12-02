@@ -112,6 +112,13 @@ middle calculation thus it can stop and resume at anytime". Driver `runs/run11v1
    checkpoint line. Stop with `runs/STOP` (or end the task, or reboot), resume by deleting `runs/STOP` and
    running the task again.
 
+   **Shared PC (2026-12-02).** Perft 12 holds ~17 GB of host memory. With the Felicity xiangqi 2-0 generation
+   (~21 GB) the 31 GB PC paged: the generator ran at 1% CPU. Owner: "Stop Perft whenever you need any resources
+   from it, resume it only when possible". Stopped cleanly 14:53 (86,042 of 461,460 units, 18.6%, saved).
+   `runs/perftgov.py` (hidden task "xqperft governor", also at logon) resumes it (deletes `runs/STOP`, starts the
+   task) once no heavy job (Felicity tools, zippy, nhatminh) has run for 10 min and 22 GB are available, and stops
+   it again if a heavy job runs with under 4 GB available. Log `runs/perftgov-status.txt`.
+
 Test of tree mode with a stop (2026-12-01, while the perft 11 check shared the GPU): start perft 7 with
 `-tree 4` (461,460 units of perft 3), stopped by the stop file after 31,267 units, a half-written line added by hand,
 resumed: 31,267 units read back, the cut line ignored, total 217,154,523,878 (= CPW).
