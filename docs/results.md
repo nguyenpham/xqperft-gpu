@@ -119,6 +119,16 @@ middle calculation thus it can stop and resume at anytime". Driver `runs/run11v1
    task) once no heavy job (Felicity tools, zippy, nhatminh) has run for 10 min and 22 GB are available, and stops
    it again if a heavy job runs with under 4 GB available. Log `runs/perftgov-status.txt`.
 
+   **Small mode (2026-12-03).** Owner: "continue Perft 12 ... run only if it is able, not serious affect other
+   running programs". The GPU is used by nothing else, so perft 12 now runs beside the Felicity 2-0 cut with a
+   smaller host table: `runs/htt12.txt` = 3000 (MB, read by `run11v12.py`; Host TT[7] 64 M entries = 1792 MB
+   instead of 7168 MB, ~2-3 GB host memory in all). The host tables only cache counted subtrees, so this changes
+   the speed, not the count; the resume keeps every finished unit. Governor v2: resumes once at least 16 GB has
+   been available for 10 min (heavy jobs or not), stops when under 6 GB is available (the 2-0 cut's check pool
+   starts a check only above 6 GB). Resumed 13:26 at unit 86,041; first rate ~0.5 unit/s (ETA ~220 h, slower:
+   smaller table and the CPU busy with the cut; the GPU at ~18%). The cut's make times were unchanged
+   (1.86 G-cell endgames in 89-90 s, as before).
+
 Test of tree mode with a stop (2026-12-01, while the perft 11 check shared the GPU): start perft 7 with
 `-tree 4` (461,460 units of perft 3), stopped by the stop file after 31,267 units, a half-written line added by hand,
 resumed: 31,267 units read back, the cut line ignored, total 217,154,523,878 (= CPW).

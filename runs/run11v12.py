@@ -87,5 +87,11 @@ log(f'perft 11 with seed 11: {c} in {s:.0f} s; first run {P11}: {"SAME" if ok el
 if not ok:
     log('perft 12 not started: the two perft 11 runs differ')
     raise SystemExit(2)
-c, s = run(12, 'start12', 'start12-tree4.progress', ['-tree', '4', '-htt', '8000'])
+# Host TT budget of perft 12 (MB): runs\htt12.txt if present (2026-12-03: 3000, small mode beside other jobs;
+# the host TTs are caches of counted subtrees, so the budget changes only the speed, never the count or the resume).
+try:
+    HTT12 = open(os.path.join(RUNS, 'htt12.txt')).read().strip() or '8000'
+except OSError:
+    HTT12 = '8000'
+c, s = run(12, 'start12', 'start12-tree4.progress', ['-tree', '4', '-htt', HTT12])
 log(f'perft 12: {c} in {s:.0f} s (this session; resumed units excluded). DONE')

@@ -15,6 +15,11 @@ This watcher, every 2 minutes:
     run exits before its next unit, within ~10 s).
 Heavy jobs = the Felicity generators/tools (fegtbxq*, fegtb*, tbrepack*, tbcutcheck*, tbcheck*, tbsample*) and the
 zippy / engine trainings named below. It exits when run11v12-status.txt says DONE.
+v2 (2026-12-03, owner: "continue Perft 12 ... run only if it is able, not serious affect other running programs"):
+perft 12 now runs in small mode (runs\htt12.txt = 3000 MB host TT, ~5 GB host memory; the GPU is used by nothing
+else), so it may run beside the heavy jobs as long as memory is plentiful:
+  * RESUME when perft is stopped and at least 16 GB has been available for 10 minutes (heavy jobs or not).
+  * STOP when perft runs and less than 6 GB is available (the 2-0 cut's check pool starts a check only above 6 GB).
 Log: runs\perftgov-status.txt. Run by the hidden task "xqperft governor".
 """
 import os, subprocess, time
@@ -26,8 +31,8 @@ RUNSTATUS = os.path.join(RUNS, 'run11v12-status.txt')
 TASK = 'xqperft 11 verify + 12'
 HEAVY = ('fegtbxq', 'fegtb', 'tbrepack', 'tbcutcheck', 'tbcheck', 'tbsample', 'nhatminh', 'zippy')
 QUIET_S = 600
-RESUME_GB = 22
-STOP_GB = 4
+RESUME_GB = 16
+STOP_GB = 6
 
 
 def log(s):
@@ -59,22 +64,22 @@ def perft_done():
 
 
 log('started')
-last_heavy = time.time()
+last_low = time.time()
 while not perft_done():
     names = procs()
     heavy = sorted({n for n in names if n.startswith(HEAVY)})
     perft = any(n.startswith('xqperft') for n in names)
     av = avail_gb()
-    if heavy:
-        last_heavy = time.time()
+    if av < RESUME_GB:
+        last_low = time.time()
     if os.path.exists(STOP):
-        if not perft and not heavy and time.time() - last_heavy >= QUIET_S and av >= RESUME_GB:
+        if not perft and time.time() - last_low >= QUIET_S:
             os.remove(STOP)
             r = subprocess.run(['schtasks', '/run', '/tn', TASK], capture_output=True, text=True)
-            log(f'RESUME: no heavy job for {QUIET_S // 60} min, {av:.1f} GB available; schtasks rc={r.returncode}')
-    elif perft and heavy and av < STOP_GB:
+            log(f'RESUME: >= {RESUME_GB} GB available for {QUIET_S // 60} min (now {av:.1f} GB, heavy: {" ".join(heavy) or "none"}); schtasks rc={r.returncode}')
+    elif perft and av < STOP_GB:
         with open(STOP, 'w', encoding='utf-8') as f:
-            f.write(time.strftime('%H:%M:%S') + f' perftgov: {" ".join(heavy)} need memory ({av:.1f} GB available)\n')
-        log(f'STOP: heavy jobs {" ".join(heavy)}, {av:.1f} GB available')
+            f.write(time.strftime('%H:%M:%S') + f' perftgov: {" ".join(heavy) or "other jobs"} need memory ({av:.1f} GB available)\n')
+        log(f'STOP: heavy jobs {" ".join(heavy) or "none"}, {av:.1f} GB available')
     time.sleep(120)
 log('perft DONE; exiting')
