@@ -1,0 +1,14 @@
+2026-12-01 14:44:02 driver started
+2026-12-01 14:44:02 start11-seed11: started startpos 11 -from 11 -ld 7 -progress C:\bsg\xqperft-gpu\runs\start11-seed11.progress -stop C:\bsg\xqperft-gpu\runs\STOP -seed 11 -htt 6000 -leaftt 0.30
+2026-12-01 15:33:48 driver started (v2: perft 12 in tree mode)
+2026-12-01 15:33:48 start11-seed11: already running (started earlier), waiting for it
+2026-12-01 19:21:12 perft 11 with seed 11: 574296285263222597 in 16595 s; first run 574296285263222597: SAME
+2026-12-01 19:21:12 start12: started startpos 12 -from 12 -ld 7 -progress C:\bsg\xqperft-gpu\runs\start12-tree4.progress -stop C:\bsg\xqperft-gpu\runs\STOP -tree 4 -htt 8000
+2026-12-02 14:53:13 start12: stopped by the STOP file (resume: delete runs\STOP, run the task again)
+2026-12-03 13:26:48 driver started (v2: perft 12 in tree mode)
+2026-12-03 13:26:48 perft 11 with seed 11: 574296285263222597 in 16595 s; first run 574296285263222597: SAME
+2026-12-03 13:26:48 start12: started startpos 12 -from 12 -ld 7 -progress C:\bsg\xqperft-gpu\runs\start12-tree4.progress -stop C:\bsg\xqperft-gpu\runs\STOP -tree 4 -htt 3000
+2026-12-03 14:33:37 start12: stopped by the STOP file (resume: delete runs\STOP, run the task again)
+2026-12-04 03:26:35 driver started (v2: perft 12 in tree mode)
+2026-12-04 03:26:35 perft 11 with seed 11: 574296285263222597 in 16595 s; first run 574296285263222597: SAME
+2026-12-04 03:26:35 start12: started startpos 12 -from 12 -ld 7 -progress C:\bsg\xqperft-gpu\runs\start12-tree4.progress -stop C:\bsg\xqperft-gpu\runs\STOP -tree 4 -htt 3000

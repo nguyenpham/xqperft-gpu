@@ -1,0 +1,7 @@
+2026-12-02 14:53:44 started
+2026-12-03 13:26:47 v1 stopped by hand (v2: small mode, htt12.txt 3000; owner 12-03: run perft 12 only when it does not seriously affect other programs)
+2026-12-03 13:26:48 started
+2026-12-03 14:33:28 governor stopped + disabled by hand, perft STOP for the LLM round-4 training (GPU); re-enable after
+2026-12-04 01:31:49 started
+2026-12-04 01:32:06 governor re-enabled + run by hand after LLM r4 ended (STOP removed)
+2026-12-04 03:26:35 task 'xqperft 11 verify + 12' run by hand (STOP was deleted by hand, so the governor had nothing to resume)
