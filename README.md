@@ -21,7 +21,7 @@ All 11 positions of the CPW page agree with the published node counts at every d
 | perft 9 | 352,226,653,990,275 | 38 s | |
 | perft 10 | 14,187,549,274,751,861 | 801 s | = CPW, = NhatMinh |
 | perft 11 | **574,296,285,263,222,597** | 16,758 s (4 h 39 min) | new (CPW stops at 10); root moves add up, mirror pairs equal; same with other hash keys (`-seed 11`, 2026-12-01) |
-| perft 12 | **23,220,714,593,053,620,970** | 337,764 s of GPU run time (this session's part; resumed units excluded), 2026-12-01 to 2026-12-08 | new; tree mode `-tree 4`, 461,460 units; not yet repeated with other hash keys |
+| perft 12 | **23,220,714,593,053,620,970** | 337,764 s of GPU run time (this session's part; resumed units excluded), 2026-12-01 to 2026-12-08 | new; tree mode `-tree 4`, 461,460 units; check run with other hash keys and TT sizes started 2026-12-08 (`runs/run12v.py`) |
 
 Raw move generation (no transposition tables): about 175 G nodes/s (start perft 7).
 Times are with `-ld 7 -htt 10000`, depths 1..n computed in one run (the tables of a depth help the

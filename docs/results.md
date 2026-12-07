@@ -33,6 +33,12 @@ units, `-htt 3000`, later 8000), stopped and resumed several times. The sum is t
 not been repeated with other hash keys (as perft 11 was) and no outside value exists to compare it with. The log
 lines of the root moves it holds are mirror-consistent (a mirror pair gives equal counts).
 
+**Check run** (owner 2026-12-08: *"Re run Perft 12 with GPU, using different hash and hash size to verify"*):
+`runs/run12v.py`, task "xqperft 12 verify", started 2026-12-08 06:2x. Other Zobrist keys (`-seed 12`), host TT
+5000 MB (first run 3000, 8000 before 2026-12-03), leaf TT share 0.30 (first run 0.40). Same `-tree 4`, so the
+461,460 per-unit counts in `runs/start12-seed12.progress` can be compared one by one with `start12-tree4.progress`
+if the totals differ. Expected 4-5 days. Stopped and resumed by the memory governor (`perftgov.py` v3) as before.
+
 GPU stats of the depth-11 iteration: 461,076 GPU calls (subtrees of 7 plies), 1.79e12 leaf threads (leaf TT hits
 39.9 %), 9.05e10 BFS positions (TT hits 29.6 %), the leaf kernel 96 % of GPU time, peak BFS memory 1.27 GB, no
 out-of-memory fallback; host tables 47.0 % hits, 0.5 M entries.

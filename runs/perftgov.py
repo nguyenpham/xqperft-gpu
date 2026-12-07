@@ -21,14 +21,17 @@ else), so it may run beside the heavy jobs as long as memory is plentiful:
   * RESUME when perft is stopped and at least 16 GB has been available for 10 minutes (heavy jobs or not).
   * STOP when perft runs and less than 6 GB is available (the 2-0 cut's check pool starts a check only above 6 GB).
 Log: runs\perftgov-status.txt. Run by the hidden task "xqperft governor".
+v3 (2026-12-08, owner: "Re run Perft 12 with GPU, using different hash and hash size to verify"): the first perft 12
+is DONE; the governor now watches the verification run (run12v.py, task "xqperft 12 verify", status
+runsun12v-status.txt) with the same rules. Its host TT is 5000 MB (~7 GB host memory).
 """
 import os, subprocess, time
 
 RUNS = r'C:\bsg\xqperft-gpu\runs'
 STOP = os.path.join(RUNS, 'STOP')
 STATUS = os.path.join(RUNS, 'perftgov-status.txt')
-RUNSTATUS = os.path.join(RUNS, 'run11v12-status.txt')
-TASK = 'xqperft 11 verify + 12'
+RUNSTATUS = os.path.join(RUNS, 'run12v-status.txt')   # v1/v2: run11v12-status.txt
+TASK = 'xqperft 12 verify'                          # v1/v2: 'xqperft 11 verify + 12'
 HEAVY = ('fegtbxq', 'fegtb', 'tbrepack', 'tbcutcheck', 'tbcheck', 'tbsample', 'nhatminh', 'zippy')
 QUIET_S = 600
 RESUME_GB = 16
