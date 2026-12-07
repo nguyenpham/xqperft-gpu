@@ -28,6 +28,11 @@ Perft 11 / perft 10: 40.5x the nodes, 20.9x the time (the tables help more with 
 would take ~3.5-4 days at that rate. The owner first decided not to run it (2026-11-29), then asked for it
 after the perft 11 check (2026-12-01, §4).
 
+**Perft 12 = 23,220,714,593,053,620,970** (2.32e19), finished 2026-12-08 01:16 in tree mode (`-tree 4`, 461,460
+units, `-htt 3000`, later 8000), stopped and resumed several times. The sum is the program's own 128-bit total. It has
+not been repeated with other hash keys (as perft 11 was) and no outside value exists to compare it with. The log
+lines of the root moves it holds are mirror-consistent (a mirror pair gives equal counts).
+
 GPU stats of the depth-11 iteration: 461,076 GPU calls (subtrees of 7 plies), 1.79e12 leaf threads (leaf TT hits
 39.9 %), 9.05e10 BFS positions (TT hits 29.6 %), the leaf kernel 96 % of GPU time, peak BFS memory 1.27 GB, no
 out-of-memory fallback; host tables 47.0 % hits, 0.5 M entries.
