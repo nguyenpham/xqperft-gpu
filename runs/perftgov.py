@@ -23,15 +23,20 @@ else), so it may run beside the heavy jobs as long as memory is plentiful:
 Log: runs\perftgov-status.txt. Run by the hidden task "xqperft governor".
 v3 (2026-12-08, owner: "Re run Perft 12 with GPU, using different hash and hash size to verify"): the first perft 12
 is DONE; the governor now watches the verification run (run12v.py, task "xqperft 12 verify", status
-runsun12v-status.txt) with the same rules. Its host TT is 5000 MB (~7 GB host memory).
+runs\run12v-status.txt) with the same rules. Its host TT is 5000 MB (~7 GB host memory).
+v4 (2026-12-09, owner: "setup to complete Perft 8 jieqi"): after the perft 12 check run the governor watches the
+jieqi perft 8 run (runjq.py, task "jqperft start 8", stop file runs\STOP-JQ, process jqperft_gpu*) with the same
+rules, and exits when that one is DONE too. One job at a time: the first in JOBS whose status file has no DONE line.
 """
 import os, subprocess, time
 
 RUNS = r'C:\bsg\xqperft-gpu\runs'
-STOP = os.path.join(RUNS, 'STOP')
 STATUS = os.path.join(RUNS, 'perftgov-status.txt')
-RUNSTATUS = os.path.join(RUNS, 'run12v-status.txt')   # v1/v2: run11v12-status.txt
-TASK = 'xqperft 12 verify'                          # v1/v2: 'xqperft 11 verify + 12'
+# (status file of the run, task that (re)starts it, its stop file, process name prefix)
+JOBS = [
+    (os.path.join(RUNS, 'run12v-status.txt'), 'xqperft 12 verify', os.path.join(RUNS, 'STOP'), 'xqperft'),
+    (os.path.join(RUNS, 'runjq-status.txt'), 'jqperft start 8', os.path.join(RUNS, 'STOP-JQ'), 'jqperft'),
+]
 HEAVY = ('fegtbxq', 'fegtb', 'tbrepack', 'tbcutcheck', 'tbcheck', 'tbsample', 'nhatminh', 'zippy')
 QUIET_S = 600
 RESUME_GB = 16
@@ -59,19 +64,27 @@ def avail_gb():
         return 0.0
 
 
-def perft_done():
+def job_done(status):
     try:
-        return any(l.rstrip().endswith('DONE') for l in open(RUNSTATUS, encoding='utf-8'))
+        return any(l.rstrip().endswith('DONE') for l in open(status, encoding='utf-8'))
     except OSError:
         return False
 
 
+def current_job():
+    for j in JOBS:
+        if not job_done(j[0]):
+            return j
+    return None
+
+
 log('started')
 last_low = time.time()
-while not perft_done():
+while current_job():
+    RUNSTATUS, TASK, STOP, PREFIX = current_job()
     names = procs()
     heavy = sorted({n for n in names if n.startswith(HEAVY)})
-    perft = any(n.startswith('xqperft') for n in names)
+    perft = any(n.startswith(PREFIX) for n in names)
     av = avail_gb()
     if av < RESUME_GB:
         last_low = time.time()
@@ -85,4 +98,4 @@ while not perft_done():
             f.write(time.strftime('%H:%M:%S') + f' perftgov: {" ".join(heavy) or "other jobs"} need memory ({av:.1f} GB available)\n')
         log(f'STOP: heavy jobs {" ".join(heavy) or "none"}, {av:.1f} GB available')
     time.sleep(120)
-log('perft DONE; exiting')
+log('all perft jobs DONE; exiting')

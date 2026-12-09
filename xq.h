@@ -171,6 +171,9 @@ struct XQTables
     uint8  elephantAnyEye[90][4]; // eye square for elephantAnyT[s][d], SQ_DUMMY if no target
     uint8  elephantEyeFor[90][90];// [elephant][king]: eye square if it can reach king, else SQ_NONE
     uint8  fakeType[90];          // type of the piece whose start square s is (a covered man moves as it)
+    BB     revealZone[2][90];     // [X][k]: squares where a man of side X, whatever its type, could change
+                                  // the legal replies of the general on k (attack k or a square k steps to,
+                                  // pin on k's lines): a covered man revealed elsewhere gives equal counts
 };
 
 extern XQTables h_tables;                 // host copy

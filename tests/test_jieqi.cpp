@@ -159,9 +159,11 @@ static int bruteCount(const XQPos &p, int side)
 }
 
 // ---------------------------------------------------------------- fast perft
+static bool g_leaf2 = false;   // use perft2J (the GPU leaf, with the revealZone shortcut) at depth 2
 template <int side>
 static uint64 perft(const XQWork &w, int depth)
 {
+    if (depth == 2 && g_leaf2) return (uint64)perft2J<side>(w);
     if (depth == 1) return (uint64)countLegal<side>(w);
     CMove ml[MAX_MOVES];
     int n = generateMoves<side>(w, ml);
@@ -184,6 +186,7 @@ int main(int argc, char **argv)
 {
     int maxD = argc > 1 ? atoi(argv[1]) : 3;
     int games = argc > 2 ? atoi(argv[2]) : 2000;
+    g_leaf2 = argc > 3 && argv[3][0] == 'l';
     initTables();
     initZobrist();
     const char *START = "xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w - - 0 1";
@@ -217,6 +220,16 @@ int main(int argc, char **argv)
             int bc = bruteCount(q, sd);
             positions++;
             HashPair full = computeHashPair(q, sd);
+            // the leaf shortcut: perft2J (revealZone) against making every child
+            uint64 p2 = 0;
+            for (int i = 0; i < n; i++)
+            {
+                XQWork y = x;
+                makeMoveC(y, sd, ml[i]);
+                p2 += (uint64)countLegalC(y, sd ^ 1);
+            }
+            uint64 p2j = sd == RED ? (uint64)perft2J<RED>(x) : (uint64)perft2J<BLACK>(x);
+            if (p2 != p2j) { bad++; printf("MISMATCH perft2J %llu != %llu game %d ply %d\n", (unsigned long long)p2j, (unsigned long long)p2, g, ply); printBoard(q, sd); break; }
             if (n != c || n != bc || !sameHash(h, full))
             {
                 bad++;

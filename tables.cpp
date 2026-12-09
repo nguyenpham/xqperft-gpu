@@ -230,5 +230,20 @@ void initTables()
             for (int sd = 0; sd < 2; sd++)
                 if ((t.pawnT[sd][q].lo & z.lo) | (t.pawnT[sd][q].hi & z.hi)) bbSet(t.pawnZone[sd][k], q);
         }
+        // jieqi revealZone: lines through the zone (rook, cannon, also pins on k), horse / unconfined
+        // elephant / unconfined advisor / pawn reach of a zone square
+        for (int sd = 0; sd < 2; sd++)
+        {
+            BB rz = t.zoneLines[k];
+            rz.lo |= t.horseZone[k].lo | t.pawnZone[sd][k].lo;
+            rz.hi |= t.horseZone[k].hi | t.pawnZone[sd][k].hi;
+            for (int q = 0; q < 90; q++)
+            {
+                BB e = t.advisorAnyT[q];
+                for (int d = 0; d < 4; d++) { e.lo |= t.elephantAnyT[q][d].lo; e.hi |= t.elephantAnyT[q][d].hi; }
+                if ((e.lo & z.lo) | (e.hi & z.hi)) bbSet(rz, q);
+            }
+            t.revealZone[sd][k] = rz;
+        }
     }
 }

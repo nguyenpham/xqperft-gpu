@@ -629,6 +629,12 @@ XQ_HD FI int generateMoves(const XQWork &w, CMove *out)
     return s.n;
 }
 
+// JQ_REVEAL_SHORTCUT: count one revelation for all when the man lands outside revealZone. Exact
+// (tests/test_jieqi.cpp checks it), but measured 8% SLOWER on the RTX 5070 (perft 6: 131 s vs 121 s,
+// 2026-12-09): the extra table load and branches cost more than the saved counts. Off by default.
+#ifndef JQ_REVEAL_SHORTCUT
+#define JQ_REVEAL_SHORTCUT 0
+#endif
 // perft(2) of w (X to move) for the fused leaf kernel: collect X's base moves (one
 // generateLegal instance), then make every child and count its children (one countLegal
 // instance). A covered man's move gives one child per type in X's bag.
@@ -644,10 +650,24 @@ XQ_HD FI int perft2J(const XQWork &w)
     BaseSink bs{base, 0};
     generateLegal<X>(w, bs);
     const uint64 bag = w.ty[X];
+    const int nb = bagTypes(bag);
+    // Y's general: a man revealed outside revealZone[X][yk] changes none of Y's legal replies whatever
+    // its type (it attacks no square the general stands on or steps to and pins nothing on its lines),
+    // so the count of one revelation stands for all nb of them.
+    const BB rz = TBB(revealZone[X][slotSq(w.w, (X ^ 1) * 16)]);
     int total = 0;
     for (int i = 0; i < bs.n; i++)
     {
         int slot = base[i].slot(), to = base[i].to();
+        if (JQ_REVEAL_SHORTCUT && base[i].rev() && !rmTest(rz.lo, rz.hi, to))
+        {
+            int t = 1;
+            while (!bagCount(bag, t)) t++;
+            XQWork c = w;
+            makeMove<X>(c, slot, to, t);
+            total += nb * countLegal<X ^ 1>(c);
+            continue;
+        }
         int t = base[i].rev() ? 1 : 0;     // 7 = covered: try the bag types 1..6
         int tEnd = base[i].rev() ? 6 : 0;
         for (; t <= tEnd; t++)

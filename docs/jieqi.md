@@ -84,17 +84,27 @@ is inlined at every legality test); about 670 G nodes/s at perft 6 with TTs. Fas
 possible (a per-side attack summary instead of the 16-slot loop) but were not needed for the
 24-hour run.
 
-## 4. The 24-hour run (owner: "After Perft 12, start Jieqi Perft for start position as far as it can within 24 hours")
+## 4. The long run: to the end of perft 8
 
-`runs/runjq.py`, hidden task **"jqperft start 24h"** (also at logon): waits until the perft 12
-check run says DONE (`runs/run12v-status.txt`), then runs
+First set up with a 24-hour budget (owner: "After Perft 12, start Jieqi Perft for start position as far
+as it can within 24 hours"), then changed the same day (owner: "setup to complete Perft 8 jieqi"):
+`runs/runjq.py`, hidden task **"jqperft start 8"** (also at logon), waits until the perft 12 check
+run says DONE (`runs/run12v-status.txt`), then runs
 
 ```
 bin\jqperft_gpu.exe startpos 8 -from 1 -ld 5 -htt 6000 -progress runs\jq-start.progress -stop runs\STOP-JQ
 ```
 
-and creates `runs\STOP-JQ` when 24 hours from its first start (`runs\jq-start-time.txt`) are
-spent; the run then exits cleanly with every finished unit in `jq-start.progress` (continue later:
-delete `STOP-JQ` and `jq-start-time.txt`, run the task). Perft 7 should take a few hours; perft 8
-(about 170 times perft 7) will not end within 24 hours. Log `runs\jq-start.log`, status
-`runs\runjq-status.txt`.
+with no time limit. Every finished root move and reply (-ckply 2) is checkpointed; stop by creating
+`runs\STOP-JQ`, resume by deleting it and running the task. The governor (`perftgov.py` v4, task
+"xqperft governor") watches this run after perft 12 with the same memory rules (stop under 6 GB
+available, resume after 10 minutes with 16 GB). Host TT size: `runs\htt-jq.txt` (default 6000 MB).
+Log `runs\jq-start.log`, status `runsunjq-status.txt` (last line ends in DONE when perft 8 is done).
+
+Expected time (15-minute perft 7 sample, 2026-12-09): about 300 s per root move of perft 7
+(7.4e13 nodes each, ~250 G nodes/s): perft 7 ~ 18-20 hours, perft 8 ~ 2-4 months.
+
+`JQ_REVEAL_SHORTCUT` (jq.h): in the leaf, a covered man revealed outside `revealZone[X][general]`
+(no type could attack the general's squares or pin on its lines) gives the same reply count for
+every type, so one count could stand for all. Exact (checked by the CPU test on 541,963 positions),
+but 8% slower on the GPU (perft 6: 131 s against 121 s), so it is off.

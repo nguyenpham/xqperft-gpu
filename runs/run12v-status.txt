@@ -3,3 +3,6 @@
 2026-12-09 14:33:50 stopped by the STOP file (resume: delete runs\STOP, run the task again)
 2026-12-09 14:40:30 driver started
 2026-12-09 14:40:31 started startpos 12 -from 12 -ld 7 -progress C:\bsg\xqperft-gpu\runs\start12-seed12.progress -stop C:\bsg\xqperft-gpu\runs\STOP -tree 4 -seed 12 -htt 5000 -leaftt 0.30
+2026-12-09 15:52:37 stopped by the STOP file (resume: delete runs\STOP, run the task again)
+2026-12-09 16:12:46 driver started
+2026-12-09 16:12:46 started startpos 12 -from 12 -ld 7 -progress C:\bsg\xqperft-gpu\runs\start12-seed12.progress -stop C:\bsg\xqperft-gpu\runs\STOP -tree 4 -seed 12 -htt 5000 -leaftt 0.30
