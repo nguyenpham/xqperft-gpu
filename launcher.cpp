@@ -451,9 +451,8 @@ static uint128 perft_cpu_recurse(const XQPos *pos, int side, int depth, HashPair
         for (int i = 0; i < n; i++)
         {
             XQWork c = w;
-            int from = slotSq(w.w, side * 16 + moves[i].slot());
-            int cap = makeMoveC(c, side, moves[i]);
-            HashPair ch = g_useTT ? updateHashPair(hash, side, moves[i].slot(), from, moves[i].to(), cap) : HashPair{};
+            HashPair ch = g_useTT ? hash : HashPair{};
+            playMoveC(c, side, moves[i], g_useTT ? &ch : (HashPair *)nullptr);
             XQPos cp;
             storeWork(c, cp);
             uint128 sub;
@@ -558,9 +557,19 @@ static std::string boardKey(const XQPos &p, int side, bool mirror)
         int s = slotSq(p.w, i);
         if (s == SQ_NONE) continue;
         if (mirror) s = mirrorSq(s);
+#ifdef JIEQI
+        b[s] = (char)(1 + (i >> 4) * 8 + slotCode(p.ty[i >> 4], i & 15));   // code 7 = covered
+#else
         b[s] = (char)(1 + (i >> 4) * 8 + slotType(i & 15));
+#endif
     }
     b[90] = (char)side;
+#ifdef JIEQI
+    b += (char)(p.ty[0] >> 48);   // the two bags (13 bits each)
+    b += (char)(p.ty[0] >> 56);
+    b += (char)(p.ty[1] >> 48);
+    b += (char)(p.ty[1] >> 56);
+#endif
     return b;
 }
 
@@ -804,9 +813,8 @@ void perftLauncher(const XQPos *pos, int side, int depth, int launchDepth, bool 
         for (int i = 0; i < n; i++)
         {
             XQWork c = w;
-            int from = slotSq(w.w, side * 16 + moves[i].slot());
-            int cap = makeMoveC(c, side, moves[i]);
-            HashPair ch = g_useTT ? updateHashPair(rootHash, side, moves[i].slot(), from, moves[i].to(), cap) : HashPair{};
+            HashPair ch = g_useTT ? rootHash : HashPair{};
+            playMoveC(c, side, moves[i], g_useTT ? &ch : (HashPair *)nullptr);
             XQPos cp;
             storeWork(c, cp);
             uint128 sub = perft_cpu_recurse(&cp, side ^ 1, depth - 1, ch, preAllocatedBufferHost, g_preAllocatedMemorySize);
@@ -845,9 +853,8 @@ static uint64 perft_cpu(const XQWork &w, int depth, HashPair hash)
     for (int i = 0; i < n; i++)
     {
         XQWork c = w;
-        int from = slotSq(w.w, side * 16 + moves[i].slot());
-        int cap = makeMove<side>(c, moves[i].slot(), moves[i].to());
-        HashPair ch = g_useTT ? updateHashPair(hash, side, moves[i].slot(), from, moves[i].to(), cap) : HashPair{};
+        HashPair ch = g_useTT ? hash : HashPair{};
+        playMove<side>(c, moves[i], g_useTT ? &ch : (HashPair *)nullptr);
         count += perft_cpu<side ^ 1>(c, depth - 1, ch);
     }
     if (g_useTT && hostLosslessTTs[depth].buckets) losslessStore(hostLosslessTTs[depth], canon(hash), count);

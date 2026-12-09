@@ -96,6 +96,7 @@ XQ_HD FI int slotType(int slot)
            slot <= 6 ? HORSE : slot <= 8 ? ROOK : slot <= 10 ? CANNON : PAWN;
 }
 
+#ifndef JIEQI   // jieqi (-DJIEQI) has its own position, move and working types: jq.h
 struct alignas(16) XQPos
 {
     uint32 w[8];    // byte i = square of slot i (0xFF = captured)
@@ -118,8 +119,10 @@ static_assert(sizeof(CMove) == 2, "CMove must be 2 bytes");
 // 2x4 elephant + 2x4 advisor + 4 king + 5x3 pawn = 119.
 #define MAX_MOVES 128
 
+#endif
 struct alignas(16) BB { uint64 lo, hi; };   // 16-byte aligned: loaded as one vector on the GPU
 
+#ifndef JIEQI
 struct XQWork
 {
     uint32 w[8];
@@ -128,6 +131,7 @@ struct XQWork
     uint64 redLo, redHi;        // row-major red pieces
     uint64 redCLo, redCHi;      // column-major red pieces
 };
+#endif
 
 // -------------------------------------------------------------------------
 // Tables. Host copies are defined in tables.cpp; device copies live in
@@ -161,6 +165,12 @@ struct XQTables
     BB     pawnZone[2][90];       // [pawn side][k]: squares from which that side's pawn attacks a zone square
     uint16 zoneRows[90];          // 10-bit mask of the zone's ranks
     uint16 zoneCols[90];          // 9-bit mask of the zone's files
+    // jieqi (jq.h): a revealed advisor or elephant is not confined to its palace / half
+    BB     advisorAnyT[90];       // one diagonal step, anywhere on the board
+    BB     elephantAnyT[90][4];   // two diagonal steps through eye d, river crossing allowed
+    uint8  elephantAnyEye[90][4]; // eye square for elephantAnyT[s][d], SQ_DUMMY if no target
+    uint8  elephantEyeFor[90][90];// [elephant][king]: eye square if it can reach king, else SQ_NONE
+    uint8  fakeType[90];          // type of the piece whose start square s is (a covered man moves as it)
 };
 
 extern XQTables h_tables;                 // host copy
@@ -281,6 +291,7 @@ XQ_HD FI void cmBit(int r, int c, uint64 &lo, uint64 &hi)
     hi = h ? b : 0;
 }
 
+#ifndef JIEQI   // ---- xiangqi move generation (jieqi: jq.h, included at the end) ----
 // -------------------------------------------------------------------------
 // Position conversion
 // -------------------------------------------------------------------------
@@ -992,3 +1003,29 @@ XQ_HD FI int perft2Null(const XQWork &w)
     }
     return total;
 }
+
+
+// -------------------------------------------------------------------------
+// playMove: make move m for `side` and, if h is given, update its hash pair.
+// The kernels and the host recursion call this in both games (jq.h has the
+// jieqi one); HashPair comes from zobrist.h, which includes this file, so
+// these are templates resolved at the call site.
+// -------------------------------------------------------------------------
+template <int side, typename HP>
+XQ_HD FI void playMove(XQWork &w, CMove m, HP *h)
+{
+    int from = slotSq(w.w, side * 16 + m.slot());
+    int cap = makeMove<side>(w, m.slot(), m.to());
+    if (h) *h = updateHashPair(*h, side, m.slot(), from, m.to(), cap);
+}
+template <typename HP>
+XQ_HD FI void playMoveC(XQWork &w, int side, CMove m, HP *h)
+{
+    if (side == RED) playMove<RED>(w, m, h); else playMove<BLACK>(w, m, h);
+}
+
+#define GAME_NAME "xiangqi"
+
+#else   // JIEQI
+#include "jq.h"
+#endif

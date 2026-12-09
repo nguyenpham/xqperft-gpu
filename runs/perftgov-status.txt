@@ -5,3 +5,6 @@
 2026-12-04 01:31:49 started
 2026-12-04 01:32:06 governor re-enabled + run by hand after LLM r4 ended (STOP removed)
 2026-12-04 03:26:35 task 'xqperft 11 verify + 12' run by hand (STOP was deleted by hand, so the governor had nothing to resume)
+2026-12-08 01:18:01 perft DONE; exiting
+2026-12-08 06:16:37 started
+2026-12-09 14:40:30 started

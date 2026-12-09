@@ -19,20 +19,24 @@
 #define ALIGN_UP(addr, align)   (((addr) + (align) - 1) & (~((align) - 1)))
 #define MEM_ALIGNMENT 32
 
+// positions are 32 (xiangqi) or 48 (jieqi) bytes: 16-byte vector loads / stores
 __device__ __forceinline__ XQPos loadPos(const XQPos *p)
 {
     XQPos r;
     const uint4 *q = (const uint4 *)p;
-    uint4 a = q[0], b = q[1];
-    r.w[0] = a.x; r.w[1] = a.y; r.w[2] = a.z; r.w[3] = a.w;
-    r.w[4] = b.x; r.w[5] = b.y; r.w[6] = b.z; r.w[7] = b.w;
+    uint4 *o = (uint4 *)&r;
+#pragma unroll
+    for (int i = 0; i < (int)(sizeof(XQPos) / 16); i++) o[i] = q[i];
     return r;
 }
 __device__ __forceinline__ void storePos(XQPos *p, const XQWork &w)
 {
+    XQPos t;
+    storeWork(w, t);
     uint4 *q = (uint4 *)p;
-    q[0] = make_uint4(w.w[0], w.w[1], w.w[2], w.w[3]);
-    q[1] = make_uint4(w.w[4], w.w[5], w.w[6], w.w[7]);
+    const uint4 *o = (const uint4 *)&t;
+#pragma unroll
+    for (int i = 0; i < (int)(sizeof(XQPos) / 16); i++) q[i] = o[i];
 }
 
 __device__ __forceinline__ void warpReduce(int &x)
@@ -166,12 +170,12 @@ __global__ void makemove_and_count_moves_kernel(const XQPos *parentBoards, const
     XQWork w;
     loadWork(p, w);
     CMove m = moves[index];
-    int from = slotSq(w.w, side * 16 + m.slot());
-    int cap = makeMove<side>(w, m.slot(), m.to());
+    HashPair h;
+    if (useTT) h = parentHashes[parentIndex];
+    playMove<side>(w, m, useTT ? &h : (HashPair *)nullptr);
     int nMoves;
     if (useTT)
     {
-        HashPair h = updateHashPair(parentHashes[parentIndex], side, m.slot(), from, m.to(), cap);
         uint64 ttCount;
         bool hit = ttProbe(deviceTT, canon(h), &ttCount);
         statAdd(2, 1);
@@ -235,6 +239,9 @@ __global__ void generate_moves_kernel(const XQPos *positions, CMove *generatedMo
 template <int childSide>
 __device__ __forceinline__ int fusedCountChildren(const XQWork &w)
 {
+#ifdef JIEQI
+    return perft2J<childSide>(w);
+#else
 #if USE_NULL_LEAF
     return perft2Null<childSide>(w);
 #endif
@@ -249,6 +256,7 @@ __device__ __forceinline__ int fusedCountChildren(const XQWork &w)
         total += countLegal<childSide ^ 1>(c);
     }
     return total;
+#endif
 }
 
 // Fused 2-level leaf: each thread makes its move (remaining depth 3 -> 2),
@@ -273,9 +281,9 @@ __global__ void fused_2level_leaf_kernel(const XQPos *__restrict__ positions,
         CMove m = moves[index];
         if (useTT)
         {
-            int from = slotSq(w.w, side * 16 + m.slot());
-            int cap = makeMove<side>(w, m.slot(), m.to());
-            Hash128 h = canon(updateHashPair(hashes[boardIndex], side, m.slot(), from, m.to(), cap));
+            HashPair hp = hashes[boardIndex];
+            playMove<side>(w, m, &hp);
+            Hash128 h = canon(hp);
             uint64 ttCount;
             bool hit = HASH_IN_LEAF_KERNEL && ttProbe(leafTT, h, &ttCount);
             statAdd(0, 1);
@@ -291,7 +299,7 @@ __global__ void fused_2level_leaf_kernel(const XQPos *__restrict__ positions,
         }
         else
         {
-            makeMove<side>(w, m.slot(), m.to());
+            playMove<side>(w, m, (HashPair *)nullptr);
             totalCount = fusedCountChildren<side ^ 1>(w);
         }
     }
@@ -314,7 +322,7 @@ __global__ void makeMove_and_perft_leaf_kernel(const XQPos *positions, const int
         XQWork w;
         loadWork(loadPos(&positions[indices[index]]), w);
         CMove m = moves[index];
-        makeMove<side>(w, m.slot(), m.to());
+        playMove<side>(w, m, (HashPair *)nullptr);
         nMoves = countLegal<side ^ 1>(w);
         if (useTT && perThreadCounts) perThreadCounts[index] = (uint64)nMoves;
     }

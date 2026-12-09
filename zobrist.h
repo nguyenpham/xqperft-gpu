@@ -11,10 +11,16 @@ struct Hash128
 };
 static_assert(sizeof(Hash128) == 16, "Hash128");
 
+#ifndef JIEQI
+#define NUM_CODES NUM_TYPES
+#endif
 struct ZobristKeys
 {
-    uint64 piece[2][NUM_TYPES][90];   // [side][type][square]
+    uint64 piece[2][NUM_CODES][90];   // [side][type][square] (jieqi: code 7 = covered man)
     uint64 sideToMove;                // xored in when Red is to move
+#ifdef JIEQI
+    uint64 bag[2][7][8];              // [side][type][count in the bag]
+#endif
 };
 
 extern ZobristKeys h_zob[2];          // host copy (zobrist.cpp)
@@ -35,6 +41,7 @@ extern __device__ ZobristKeys g_zob[2];
 #define ZOB(set, field) (h_zob[set].field)
 #endif
 
+#ifndef JIEQI
 XQ_HD FI Hash128 computeHash(const XQPos &p, int side)
 {
     Hash128 h = {0, 0};
@@ -66,6 +73,8 @@ XQ_HD FI Hash128 updateHash(Hash128 h, int side, int slot, int from, int to, int
     return h;
 }
 
+#endif
+
 // -------------------------------------------------------------------------
 // Mirror symmetry. Xiangqi is symmetric under the left-right mirror (file a
 // <-> file i): perft(P) == perft(mirror(P)). Every position carries the hash
@@ -87,6 +96,7 @@ XQ_HD FI Hash128 canon(const HashPair &p)
     return first ? p.n : p.m;
 }
 
+#ifndef JIEQI
 XQ_HD FI HashPair computeHashPair(const XQPos &p, int side)
 {
     HashPair h;
@@ -109,3 +119,67 @@ XQ_HD FI HashPair updateHashPair(HashPair h, int side, int slot, int from, int t
     h.m = updateHash(h.m, side, slot, mirrorSq(from), mirrorSq(to), capSlot);
     return h;
 }
+#else   // JIEQI
+// Jieqi: every man (code 7 = covered, at its square), the bag counts of both sides, the side to move.
+XQ_HD FI Hash128 computeHashJ(const XQPos &p, int side, bool mirror)
+{
+    Hash128 h = {0, 0};
+    if (side == RED) { h.lo ^= ZOB(0, sideToMove); h.hi ^= ZOB(1, sideToMove); }
+    for (int i = 0; i < 32; i++)
+    {
+        int s = slotSq(p.w, i);
+        if (s == SQ_NONE) continue;
+        if (mirror) s = mirrorSq(s);
+        int sd = i >> 4, c = slotCode(p.ty[sd], i & 15);
+        h.lo ^= ZOB(0, piece[sd][c][s]);
+        h.hi ^= ZOB(1, piece[sd][c][s]);
+    }
+    for (int sd = 0; sd < 2; sd++)
+        for (int t = 1; t <= 6; t++)
+        {
+            int n = bagCount(p.ty[sd], t);
+            h.lo ^= ZOB(0, bag[sd][t][n]);
+            h.hi ^= ZOB(1, bag[sd][t][n]);
+        }
+    return h;
+}
+XQ_HD FI HashPair computeHashPair(const XQPos &p, int side)
+{
+    HashPair h;
+    h.n = computeHashJ(p, side, false);
+    h.m = computeHashJ(p, side, true);
+    return h;
+}
+XQ_HD FI Hash128 updateHashJ(Hash128 h, int side, const MoveDelta &d, int from, int to, int rev)
+{
+    uint64 lo = ZOB(0, sideToMove) ^ ZOB(0, piece[side][d.oldCode][from]) ^ ZOB(0, piece[side][d.newCode][to]);
+    uint64 hi = ZOB(1, sideToMove) ^ ZOB(1, piece[side][d.oldCode][from]) ^ ZOB(1, piece[side][d.newCode][to]);
+    if (d.capCode >= 0)
+    {
+        lo ^= ZOB(0, piece[side ^ 1][d.capCode][to]);
+        hi ^= ZOB(1, piece[side ^ 1][d.capCode][to]);
+    }
+    if (rev)
+    {
+        lo ^= ZOB(0, bag[side][rev][d.bagBefore]) ^ ZOB(0, bag[side][rev][d.bagBefore - 1]);
+        hi ^= ZOB(1, bag[side][rev][d.bagBefore]) ^ ZOB(1, bag[side][rev][d.bagBefore - 1]);
+    }
+    h.lo ^= lo; h.hi ^= hi;
+    return h;
+}
+template <int side, typename HP>
+XQ_HD FI void playMove(XQWork &w, CMove m, HP *h)
+{
+    MoveDelta d = makeMove<side>(w, m.slot(), m.to(), m.rev());
+    if (h)
+    {
+        h->n = updateHashJ(h->n, side, d, d.from, d.to, m.rev());
+        h->m = updateHashJ(h->m, side, d, mirrorSq(d.from), mirrorSq(d.to), m.rev());
+    }
+}
+template <typename HP>
+XQ_HD FI void playMoveC(XQWork &w, int side, CMove m, HP *h)
+{
+    if (side == RED) playMove<RED>(w, m, h); else playMove<BLACK>(w, m, h);
+}
+#endif

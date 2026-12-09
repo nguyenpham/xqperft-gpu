@@ -6,3 +6,4 @@ bin/
 runs/*.tmp
 runs/*.err
 runs/*.progress
+runs/__pycache__/

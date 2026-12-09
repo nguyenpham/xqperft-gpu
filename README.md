@@ -27,6 +27,15 @@ Raw move generation (no transposition tables): about 175 G nodes/s (start perft 
 Times are with `-ld 7 -htt 10000`, depths 1..n computed in one run (the tables of a depth help the
 next one). Comparison with NhatMinh and the deep run: see `docs/results.md`.
 
+## Jieqi
+
+The same program counts **jieqi** (揭棋, covered men revealed on their first move) when built with
+`-DJIEQI` (`build-jieqi.cmd` -> `bin\jqperft_gpu.exe`), with MinhTri's rules and perft definition (a
+covered man's move counts once per type still in its bag). Start position: perft 1-5 = MinhTri
+(259, 66,462, 13,862,869, 2,873,631,606, 484,683,489,113; perft 5 in 1.25 s on the GPU against 17
+minutes for MinhTri on 8 Mac threads), **perft 6 = 81,428,610,249,163** in 121 s (new, same with two
+hash key sets). Details and the 24-hour run: [docs/jieqi.md](docs/jieqi.md).
+
 ## Usage
 
 ```

@@ -12,3 +12,4 @@
 2026-12-04 03:26:35 driver started (v2: perft 12 in tree mode)
 2026-12-04 03:26:35 perft 11 with seed 11: 574296285263222597 in 16595 s; first run 574296285263222597: SAME
 2026-12-04 03:26:35 start12: started startpos 12 -from 12 -ld 7 -progress C:\bsg\xqperft-gpu\runs\start12-tree4.progress -stop C:\bsg\xqperft-gpu\runs\STOP -tree 4 -htt 3000
+2026-12-08 01:16:08 perft 12: 23220714593053620970 in 337764 s (this session; resumed units excluded). DONE

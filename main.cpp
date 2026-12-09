@@ -11,7 +11,12 @@
 void initMoveGenHost();
 extern bool g_dbgNoDedup, g_dbgNoLeafTT, g_dbgNoBfsTT;
 
+#ifdef JIEQI
+// every man but the generals covered, full bags
+static const char *START_FEN = "xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w - - 0 1";
+#else
 static const char *START_FEN = "rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR w - - 0 1";
+#endif
 
 static void usage()
 {
@@ -80,7 +85,7 @@ int main(int argc, char **argv)
     int side;
     std::string err;
     if (!readFEN(fen.c_str(), &pos, &side, &err)) { fprintf(stderr, "FEN error: %s\n", err.c_str()); return 1; }
-    printf("xqperft-gpu  FEN: %s\n", fen.c_str());
+    printf("xqperft-gpu (%s)  FEN: %s\n", GAME_NAME, fen.c_str());
     g_progressFen = fen;
     if (g_zobristSeed) printf("Zobrist seed %llu (not the default keys)\n", (unsigned long long)g_zobristSeed);
     printBoard(pos, side);

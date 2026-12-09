@@ -1,0 +1,100 @@
+# Jieqi perft on the GPU (`jqperft_gpu`)
+
+Jieqi (揭棋, "uncovering chess") is xiangqi with every man except the generals face down. The
+same program counts it: build with `-DJIEQI` (`build-jieqi.cmd` -> `bin\jqperft_gpu.exe`); the
+xiangqi build (`build.cmd` -> `bin\xqperft_gpu.exe`) is unchanged. Written 2026-12-09 on the
+owner's order: "modify the current program Perft GPU for xiangqi to support jieqi. Reference and
+compare with MinhTri for Perft and Jieqi code."
+
+## 1. Rules and what is counted
+
+The rules and the perft definition are MinhTri's (Dark Bolt, github.com/nguyenpham/MinhTri,
+`docs/27-the-jieqi-rules-core.md`, `MinhTri/src/perft.h` `jieqi_perft`), so the numbers can be
+compared:
+
+* Every man except the general starts **covered** on its xiangqi start square. A covered man
+  moves as the piece whose start square it stands on (its *fake* type): a covered man on d0 moves
+  as an advisor, inside the palace, to e1 only.
+* The move of a covered man **reveals it on arrival** as a type drawn from its side's **bag**.
+  The bag starts with 2 advisors, 2 elephants, 2 horses, 2 rooks, 2 cannons and 5 pawns, and
+  loses a man of a type only when that type is revealed: capturing a covered man changes no bag.
+* Revealed advisors and elephants are **not confined**: an advisor steps one diagonal anywhere,
+  an elephant crosses the river (its eye still blocks). A revealed pawn moves forward from any
+  square (a pawn can be revealed on its own back ranks) and sideways once across the river.
+  The generals stay in their palaces; facing generals is illegal; no repetition rules.
+* **Perft**: a move of a covered man is a chance node. It counts **one child per type still in
+  the mover's bag** (count > 0), each revelation once, however many men of that type are left
+  (MinhTri: "counting distinct outcomes rather than weighting by bag size ... makes the number a
+  combinatorial property of the rules rather than of the probabilities"). From the start position,
+  depth 1 is 43 covered moves x 6 types + 1 general move = 259.
+
+Pikafish's `jieqi` branch is no reference: its perft never reveals (MinhTri docs/27 §2).
+
+## 2. Implementation (`jq.h`)
+
+`xq.h` includes `jq.h` at its end when `JIEQI` is defined and leaves out its own position, move
+and move generation; the tables, bit helpers, the GPU framework (`perft_kernels.cu`), the host
+recursion, tree mode, checkpoints and TTs (`launcher.cpp`) are shared. The calls that differ go
+through one function in both games, `playMove<side>(w, move, hashPair*)` (make the move and
+update the hash pair).
+
+* **Position (`XQPos`, 48 bytes)**: `w[8]` = square of each of the 32 slots (as xiangqi, `0xFF`
+  = captured) and `ty[2]`, per side: 3 bits per slot, the code of the man (0 king .. 6 pawn,
+  **7 = covered**, its type then being `fakeType[square]`), and the bag in bits 48-60 (2 bits per
+  type for advisor, elephant, horse, rook, cannon, 3 bits for pawns). Slots are not typed (the
+  xiangqi build fixes a type per slot; here a slot's type changes when the man is revealed); slot
+  0 is the general.
+* **Move (`CMove`, 16 bits)**: destination, slot, and the **revealed type** (bits 11-13, 0 = not
+  covered). The move list holds one entry per child: a covered man's move once per bag type. So
+  the breadth-first GPU levels, dedup and TTs work on real (determined) positions only.
+* **Hash**: Zobrist key per (side, code 0-7, square), plus a key per (side, type, bag count) and
+  the side to move; the mirror hash as in xiangqi (jieqi is left-right symmetric: the fake types
+  of mirrored start squares are equal), so mirror positions share TT entries.
+* **Legality**: the xiangqi king analysis (check, pinned "sensitive" men, cannon-screen squares),
+  but looping over the 16 enemy slots with run-time types, because any man can attack the general
+  once revealed: an advisor from a diagonal square, an elephant through its eye (an own man on the
+  eye is sensitive, like a horse leg), a pawn from any square. General moves are tested exactly.
+  The revealed type never changes the legality of the move itself (only the mover's own general
+  matters, and the revealed man does not attack it).
+* **Counting**: `countLegal` counts a covered man's moves times the number of types in the bag
+  (bulk counting at the last ply). The fused 2-ply leaf kernel (`perft2J`) makes every child
+  (each revelation) and counts its children; the xiangqi null-move leaf trick is not used.
+
+## 3. Checks
+
+* `tests/test_jieqi.cpp` (CPU, MSVC: `cl /O2 /EHsc /std:c++17 /DJIEQI /I.. test_jieqi.cpp
+  ..\tables.cpp ..\util.cpp ..\zobrist.cpp`): start perft 1-4 = MinhTri, and **541,963 positions**
+  of 3,000 random games where the fast generator (list length and bulk count) equals a brute-force
+  generator written in the test from the rules on a 90-square array (pseudo moves of every man,
+  make, scan every enemy man for an attack on the general), and the incrementally updated hash
+  pair equals the one computed from scratch. ALL OK (2026-12-09).
+* GPU, start position (RTX 5070, 2026-12-09, perft 12 paused for the test):
+
+| depth | jieqi perft | time | check |
+|---|---|---|---|
+| 1 | 259 | | = MinhTri |
+| 2 | 66,462 | | = MinhTri |
+| 3 | 13,862,869 | 0.007 s | = MinhTri |
+| 4 | 2,873,631,606 | 0.03 s | = MinhTri, = CPU test |
+| 5 | 484,683,489,113 | 1.25 s (4.6 s without TT) | = MinhTri and BanksiaBK (MinhTri: 1,019 s on 8 threads of an M1 Pro) |
+| 6 | **81,428,610,249,163** | 121 s | new; same with Zobrist seed 0 and seed 7 and other TT sizes |
+
+The GPU kernels of the jieqi build use 128 registers and spill (the run-time-typed king analysis
+is inlined at every legality test); about 670 G nodes/s at perft 6 with TTs. Faster kernels are
+possible (a per-side attack summary instead of the 16-slot loop) but were not needed for the
+24-hour run.
+
+## 4. The 24-hour run (owner: "After Perft 12, start Jieqi Perft for start position as far as it can within 24 hours")
+
+`runs/runjq.py`, hidden task **"jqperft start 24h"** (also at logon): waits until the perft 12
+check run says DONE (`runs/run12v-status.txt`), then runs
+
+```
+bin\jqperft_gpu.exe startpos 8 -from 1 -ld 5 -htt 6000 -progress runs\jq-start.progress -stop runs\STOP-JQ
+```
+
+and creates `runs\STOP-JQ` when 24 hours from its first start (`runs\jq-start-time.txt`) are
+spent; the run then exits cleanly with every finished unit in `jq-start.progress` (continue later:
+delete `STOP-JQ` and `jq-start-time.txt`, run the task). Perft 7 should take a few hours; perft 8
+(about 170 times perft 7) will not end within 24 hours. Log `runs\jq-start.log`, status
+`runs\runjq-status.txt`.

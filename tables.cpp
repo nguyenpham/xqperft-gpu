@@ -175,6 +175,38 @@ void initTables()
             }
         }
 
+    // jieqi tables: unconfined advisors and elephants, start-square types
+    memset(t.elephantEyeFor, SQ_NONE, sizeof(t.elephantEyeFor));
+    memset(t.fakeType, KING, sizeof(t.fakeType));
+    for (int r = 0; r < 10; r++)
+        for (int c = 0; c < 9; c++)
+        {
+            int s = sqOf(r, c);
+            const int ed[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+            for (int d = 0; d < 4; d++)
+            {
+                int ar = r + ed[d][0], ac = c + ed[d][1];
+                if (onBoard(ar, ac)) bbSet(t.advisorAnyT[s], sqOf(ar, ac));
+                int tr = r + 2 * ed[d][0], tc = c + 2 * ed[d][1];
+                t.elephantAnyEye[s][d] = SQ_DUMMY;
+                if (!onBoard(tr, tc)) continue;
+                bbSet(t.elephantAnyT[s][d], sqOf(tr, tc));
+                t.elephantAnyEye[s][d] = (uint8)sqOf(ar, ac);
+                t.elephantEyeFor[s][sqOf(tr, tc)] = (uint8)sqOf(ar, ac);
+            }
+        }
+    {
+        // back rank R H E A K A E H R, cannons on b/h of the third rank, pawns on a c e g i of the fourth
+        const int back[9] = {ROOK, HORSE, ELEPHANT, ADVISOR, KING, ADVISOR, ELEPHANT, HORSE, ROOK};
+        for (int c = 0; c < 9; c++)
+        {
+            t.fakeType[sqOf(0, c)] = (uint8)back[c];
+            t.fakeType[sqOf(9, c)] = (uint8)back[c];
+        }
+        for (int c = 1; c <= 7; c += 6) { t.fakeType[sqOf(2, c)] = CANNON; t.fakeType[sqOf(7, c)] = CANNON; }
+        for (int c = 0; c < 9; c += 2) { t.fakeType[sqOf(3, c)] = PAWN; t.fakeType[sqOf(6, c)] = PAWN; }
+    }
+
     // king zone tables (perft2Null)
     for (int k = 0; k < 90; k++)
     {

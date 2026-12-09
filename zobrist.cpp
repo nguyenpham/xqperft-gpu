@@ -21,9 +21,15 @@ void initZobrist()
         // verification keys differ: a run with another seed checks a result against hash collisions.
         uint64 x = seeds[set] ^ (g_zobristSeed * 0xD1B54A32D192ED03ULL);
         for (int sd = 0; sd < 2; sd++)
-            for (int t = 0; t < NUM_TYPES; t++)
+            for (int t = 0; t < NUM_CODES; t++)
                 for (int s = 0; s < 90; s++)
                     h_zob[set].piece[sd][t][s] = splitmix64(x);
         h_zob[set].sideToMove = splitmix64(x);
+#ifdef JIEQI
+        for (int sd = 0; sd < 2; sd++)
+            for (int t = 0; t < 7; t++)
+                for (int n = 0; n < 8; n++)
+                    h_zob[set].bag[sd][t][n] = splitmix64(x);
+#endif
     }
 }
