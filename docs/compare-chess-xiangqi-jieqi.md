@@ -86,14 +86,12 @@ larger than chess perft 9 (2.4e12) and xiangqi perft 8 (8.7e12), and close to ch
 Effort: chess perft 15 (2.0e21) and xiangqi perft 12 (2.3e19) both needed GPUs and days; jieqi
 perft 8 (expected ~1.5e18) is of the same order (§4).
 
-## 4. Jieqi perft 7 and 8 (running)
+## 4. Jieqi perft 7 (running)
 
 Extrapolating the two-ply steps (257, 208, 168, next ~140-150) gives perft 7 ~ 1.9e16 and perft 8
-~ 3e18. A 15-minute sample of perft 7 on the RTX 5070 (2026-12-09, perft 12 paused) finished 3 of
-the 259 root moves, about 7.4e13 nodes each in about 300 s (~250 G nodes/s with the tables):
-**perft 7 ~ 18-20 hours, perft 8 ~ 2-4 months** at this speed (far more than xiangqi perft 12,
-because jieqi's revelations make far fewer transpositions: the tables hit ~45% against xiangqi's
-much higher rates). The run is set up to go to the end of perft 8 (`runs/runjq.py`, task "jqperft
-start 8"): it starts on its own when the perft 12 check run is done (about 2026-12-12), computes
-depths 1..8 with checkpoints (every root move and every reply to one), and is stopped / resumed by
-the memory governor like perft 12. This table is updated when they finish.
+~ 3e18. A 15-minute sample of perft 7 on the RTX 5070 (2026-12-09) finished 3 of the 259 root moves,
+about 7.4e13 nodes each in about 300 s: **perft 7 ~ 17-18 hours** with the faster v2 build. Jieqi
+revelations make far fewer transpositions than xiangqi, so the tables help much less; perft 8 would
+take 2-3 months and is not run (owner, 2026-12-09: "Do Perft 7 instead"). The run (`runs/runjq.py`,
+task "jqperft start 7") starts on its own when the perft 12 check run is done (about 2026-12-12) and
+is stopped / resumed by the memory governor like perft 12. This table is updated when it finishes.

@@ -25,7 +25,7 @@ v3 (2026-12-08, owner: "Re run Perft 12 with GPU, using different hash and hash 
 is DONE; the governor now watches the verification run (run12v.py, task "xqperft 12 verify", status
 runs\run12v-status.txt) with the same rules. Its host TT is 5000 MB (~7 GB host memory).
 v4 (2026-12-09, owner: "setup to complete Perft 8 jieqi"): after the perft 12 check run the governor watches the
-jieqi perft 8 run (runjq.py, task "jqperft start 8", stop file runs\STOP-JQ, process jqperft_gpu*) with the same
+jieqi perft 7 run (runjq.py, task "jqperft start 7", stop file runs\STOP-JQ, process jqperft_gpu*) with the same
 rules, and exits when that one is DONE too. One job at a time: the first in JOBS whose status file has no DONE line.
 """
 import os, subprocess, time
@@ -35,7 +35,7 @@ STATUS = os.path.join(RUNS, 'perftgov-status.txt')
 # (status file of the run, task that (re)starts it, its stop file, process name prefix)
 JOBS = [
     (os.path.join(RUNS, 'run12v-status.txt'), 'xqperft 12 verify', os.path.join(RUNS, 'STOP'), 'xqperft'),
-    (os.path.join(RUNS, 'runjq-status.txt'), 'jqperft start 8', os.path.join(RUNS, 'STOP-JQ'), 'jqperft'),
+    (os.path.join(RUNS, 'runjq-status.txt'), 'jqperft start 7', os.path.join(RUNS, 'STOP-JQ'), 'jqperft'),
 ]
 HEAVY = ('fegtbxq', 'fegtb', 'tbrepack', 'tbcutcheck', 'tbcheck', 'tbsample', 'nhatminh', 'zippy')
 QUIET_S = 600

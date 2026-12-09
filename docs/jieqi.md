@@ -84,26 +84,28 @@ is inlined at every legality test); about 670 G nodes/s at perft 6 with TTs. Fas
 possible (a per-side attack summary instead of the 16-slot loop) but were not needed for the
 24-hour run.
 
-## 4. The long run: to the end of perft 8
+## 4. The long run: perft 7
 
 First set up with a 24-hour budget (owner: "After Perft 12, start Jieqi Perft for start position as far
-as it can within 24 hours"), then changed the same day (owner: "setup to complete Perft 8 jieqi"):
-`runs/runjq.py`, hidden task **"jqperft start 8"** (also at logon), waits until the perft 12 check
+as it can within 24 hours"), then to the end of perft 8 (owner: "setup to complete Perft 8 jieqi"), and
+finally to perft 7 (owner, 2026-12-09: "Do Perft 7 instead", after perft 8 was estimated at 2-3 months).
+
+`runs/runjq.py` (v3), hidden task **"jqperft start 7"** (also at logon), waits until the perft 12 check
 run says DONE (`runs/run12v-status.txt`), then runs
 
 ```
-bin\jqperft_gpu.exe startpos 8 -from 1 -ld 5 -htt 6000 -progress runs\jq-start.progress -stop runs\STOP-JQ
+bin\jqperft_gpu.exe startpos 7 -from 1 -ld 5 -htt 6000 -progress runs\jq-start.progress -stop runs\STOP-JQ
 ```
 
 with no time limit. Every finished root move and reply (-ckply 2) is checkpointed; stop by creating
 `runs\STOP-JQ`, resume by deleting it and running the task. The governor (`perftgov.py` v4, task
 "xqperft governor") watches this run after perft 12 with the same memory rules (stop under 6 GB
 available, resume after 10 minutes with 16 GB). Host TT size: `runs\htt-jq.txt` (default 6000 MB).
-Log `runs\jq-start.log`, status `runs
-unjq-status.txt` (last line ends in DONE when perft 8 is done).
+Log `runs\jq-start.log`, status `runsunjq-status.txt` (last line ends in DONE when perft 7 is done).
 
-Expected time (15-minute perft 7 sample, 2026-12-09): about 300 s per root move of perft 7
-(7.4e13 nodes each, ~250 G nodes/s): perft 7 ~ 18-20 hours, perft 8 ~ 2-4 months.
+Expected time: a 15-minute perft 7 sample with v1 (2026-12-09) took ~300 s per root move (7.4e13 nodes
+each, ~250 G nodes/s), so perft 7 ~ 18-20 hours; v2 (section 5) is 7% faster: **about 17-18 hours**.
+Perft 8 (~3e18) would take 2-3 months on one RTX 5070 and is not run.
 
 `JQ_REVEAL_SHORTCUT` (jq.h): in the leaf, a covered man revealed outside `revealZone[X][general]`
 (no type could attack the general's squares or pin on its lines) gives the same reply count for
