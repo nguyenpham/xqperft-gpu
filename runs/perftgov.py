@@ -27,6 +27,9 @@ runs\run12v-status.txt) with the same rules. Its host TT is 5000 MB (~7 GB host 
 v4 (2026-12-09, owner: "setup to complete Perft 8 jieqi"): after the perft 12 check run the governor watches the
 jieqi perft 7 run (runjq.py, task "jqperft start 7", stop file runs\STOP-JQ, process jqperft_gpu*) with the same
 rules, and exits when that one is DONE too. One job at a time: the first in JOBS whose status file has no DONE line.
+v5 (2026-12-09, after a Windows Update restart at 17:29 killed perft 12 without a STOP file): also RESUME when there
+is no STOP file but the perft process has been gone for GONE_S (a reboot or a crash), with the same memory rule.
+schtasks /run on a task that is still running (its driver waiting between steps) does nothing, so this is safe.
 """
 import os, subprocess, time
 
@@ -41,6 +44,7 @@ HEAVY = ('fegtbxq', 'fegtb', 'tbrepack', 'tbcutcheck', 'tbcheck', 'tbsample', 'n
 QUIET_S = 600
 RESUME_GB = 16
 STOP_GB = 6
+GONE_S = 600
 
 
 def log(s):
@@ -80,6 +84,7 @@ def current_job():
 
 log('started')
 last_low = time.time()
+last_seen = time.time()
 while current_job():
     RUNSTATUS, TASK, STOP, PREFIX = current_job()
     names = procs()
@@ -88,6 +93,8 @@ while current_job():
     av = avail_gb()
     if av < RESUME_GB:
         last_low = time.time()
+    if perft:
+        last_seen = time.time()
     if os.path.exists(STOP):
         if not perft and time.time() - last_low >= QUIET_S:
             os.remove(STOP)
@@ -97,5 +104,9 @@ while current_job():
         with open(STOP, 'w', encoding='utf-8') as f:
             f.write(time.strftime('%H:%M:%S') + f' perftgov: {" ".join(heavy) or "other jobs"} need memory ({av:.1f} GB available)\n')
         log(f'STOP: heavy jobs {" ".join(heavy) or "none"}, {av:.1f} GB available')
+    elif not perft and time.time() - last_seen >= GONE_S and time.time() - last_low >= QUIET_S:
+        r = subprocess.run(['schtasks', '/run', '/tn', TASK], capture_output=True, text=True)
+        last_seen = time.time()
+        log(f'RESTART: no STOP file and no {PREFIX} process for {GONE_S // 60} min (reboot or crash; {av:.1f} GB available); schtasks rc={r.returncode}')
     time.sleep(120)
 log('all perft jobs DONE; exiting')
