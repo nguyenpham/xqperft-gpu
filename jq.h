@@ -279,8 +279,9 @@ XQ_HD FI bool legalExact(const XQWork &w, int from, int to, bool isKing)
 
 // -------------------------------------------------------------------------
 // King-safety analysis (as xq.h, jieqi attackers): check flag, sensitive
-// from-squares S, forbidden to-squares F (cannon screens). King moves are
-// always tested exactly (there are at most 4).
+// from-squares S, forbidden to-squares F (cannon screens), and P = every enemy
+// attack on our palace with our general removed from the occupancy, so general
+// moves need no exact test (v2, 2026-12-09; v1 tested each one with kingAttacked).
 // -------------------------------------------------------------------------
 struct KingInfo
 {
@@ -288,6 +289,7 @@ struct KingInfo
     uint64 sLo, sHi;
     uint64 fLo, fHi;
     uint64 fCLo, fCHi;
+    uint64 pLo, pHi;            // enemy attacks on our palace, our general removed (row-major)
 };
 
 XQ_HD FI void addRankMask(uint32 m9, int r, uint64 &lo, uint64 &hi)
@@ -317,9 +319,16 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
     constexpr int E = side ^ 1;
     const uint64 ety = w.ty[E];
     ki.check = false;
-    ki.sLo = ki.sHi = ki.fLo = ki.fHi = ki.fCLo = ki.fCHi = 0;
+    ki.sLo = ki.sHi = ki.fLo = ki.fHi = ki.fCLo = ki.fCHi = ki.pLo = ki.pHi = 0;
     int k = slotSq(w.w, side * 16);
     int kr = sqRow(k), kc = k - 9 * kr;
+    // occupancy without our general: enemy attacks on the palace squares it may step to
+    uint64 nkLo, nkHi, nkCLo, nkCHi;
+    {
+        uint64 a, b; rmBit(k, a, b); nkLo = w.occLo & ~a; nkHi = w.occHi & ~b;
+        cmBit(kr, kc, a, b); nkCLo = w.occCLo & ~a; nkCHi = w.occCHi & ~b;
+    }
+    constexpr int PR0 = (side == RED) ? 0 : 7;     // first palace row
     uint32 rowOcc = rankBits(w.occLo, w.occHi, kr);
     uint32 colOcc = fileBits(w.occCLo, w.occCHi, kc);
     uint32 rowRed = rankBits(w.redLo, w.redHi, kr);
@@ -336,6 +345,10 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
         int r = sqRow(s), c = s - 9 * r;
         if (t == ROOK || t == KING)
         {
+            if (c >= 3 && c <= 5)
+                addFileMaskR(T16(rookFile[r][fileBits(nkCLo, nkCHi, c)]), c, ki.pLo, ki.pHi);
+            if (t == ROOK && r >= PR0 && r <= PR0 + 2)
+                addRankMask(T16(rookRank[c][rankBits(nkLo, nkHi, r)]), r, ki.pLo, ki.pHi);
             if (t == ROOK && r == kr)
             {
                 uint32 btw = rowOcc & T16(between9[kc][c]);
@@ -351,6 +364,10 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
         }
         else if (t == CANNON)
         {
+            if (c >= 3 && c <= 5)
+                addFileMaskR(T16(cannonAtkFile[r][fileBits(nkCLo, nkCHi, c)]), c, ki.pLo, ki.pHi);
+            if (r >= PR0 && r <= PR0 + 2)
+                addRankMask(T16(cannonAtkRank[c][rankBits(nkLo, nkHi, r)]), r, ki.pLo, ki.pHi);
             if (r == kr)
             {
                 uint32 bm = T16(between9[kc][c]);
@@ -372,6 +389,20 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
         }
         else if (t == HORSE || t == ELEPHANT)
         {
+            // attacks on the palace (legs / eyes with our general removed), only from squares near it
+            if (r >= PR0 - 2 && r <= PR0 + 4 && c >= 1 && c <= 7)
+            {
+#pragma unroll
+                for (int d = 0; d < 4; d++)
+                {
+                    int q = (t == HORSE) ? T8(horseLeg[s][d]) : T8(elephantAnyEye[s][d]);
+                    if (!rmTest(nkLo, nkHi, q))
+                    {
+                        BB b = (t == HORSE) ? TBB(horseT[s][d]) : TBB(elephantAnyT[s][d]);
+                        ki.pLo |= b.lo; ki.pHi |= b.hi;
+                    }
+                }
+            }
             int q = (t == HORSE) ? T8(horseLegFor[s][k]) : T8(elephantEyeFor[s][k]);
             if (q == SQ_NONE) continue;
             if (!rmTest(w.occLo, w.occHi, q)) ki.check = true;
@@ -389,11 +420,13 @@ XQ_HD FI void analyzeKing(const XQWork &w, KingInfo &ki)
         {
             BB b = TBB(advisorAnyT[s]);
             if (rmTest(b.lo, b.hi, k)) ki.check = true;
+            ki.pLo |= b.lo; ki.pHi |= b.hi;
         }
         else
         {
             BB b = TBB(pawnT[E][s]);
             if (rmTest(b.lo, b.hi, k)) ki.check = true;
+            ki.pLo |= b.lo; ki.pHi |= b.hi;
         }
     }
 }
@@ -501,7 +534,7 @@ XQ_HD FI void generateLegal(const XQWork &w, Sink &sink)
     {
         int s = slotSq(w.w, OWN);
         BB t = TBB(kingT[s]);
-        emitBB<side>(w, 0, s, t.lo & ~ownLo, t.hi & ~ownHi, true, true, false, sink);
+        emitBB<side>(w, 0, s, t.lo & ~ownLo & ~ki.pLo, t.hi & ~ownHi & ~ki.pHi, false, true, false, sink);
     }
 #pragma unroll
     for (int i = 1; i <= 15; i++)
@@ -566,7 +599,7 @@ XQ_HD FI int countLegal(const XQWork &w)
     {
         int s = slotSq(w.w, OWN);
         BB t = TBB(kingT[s]);
-        emitBB<side>(w, 0, s, t.lo & ~ownLo, t.hi & ~ownHi, true, true, false, cnt);
+        n += popc64(t.lo & ~ownLo & ~ki.pLo) + popc64(t.hi & ~ownHi & ~ki.pHi);
     }
 #pragma unroll
     for (int i = 1; i <= 15; i++)

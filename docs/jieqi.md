@@ -99,7 +99,8 @@ with no time limit. Every finished root move and reply (-ckply 2) is checkpointe
 `runs\STOP-JQ`, resume by deleting it and running the task. The governor (`perftgov.py` v4, task
 "xqperft governor") watches this run after perft 12 with the same memory rules (stop under 6 GB
 available, resume after 10 minutes with 16 GB). Host TT size: `runs\htt-jq.txt` (default 6000 MB).
-Log `runs\jq-start.log`, status `runsunjq-status.txt` (last line ends in DONE when perft 8 is done).
+Log `runs\jq-start.log`, status `runs
+unjq-status.txt` (last line ends in DONE when perft 8 is done).
 
 Expected time (15-minute perft 7 sample, 2026-12-09): about 300 s per root move of perft 7
 (7.4e13 nodes each, ~250 G nodes/s): perft 7 ~ 18-20 hours, perft 8 ~ 2-4 months.
@@ -108,3 +109,17 @@ Expected time (15-minute perft 7 sample, 2026-12-09): about 300 s per root move 
 (no type could attack the general's squares or pin on its lines) gives the same reply count for
 every type, so one count could stand for all. Exact (checked by the CPU test on 541,963 positions),
 but 8% slower on the GPU (perft 6: 131 s against 121 s), so it is off.
+
+## 5. Speed-ups (owner 2026-12-09: "Do 2", speed up before the perft 8 run)
+
+Perft 6 of the start position, RTX 5070, -htt 4000, perft 12 paused (same count 81,428,610,249,163 every time):
+
+| version | time | note |
+|---|---:|---|
+| v1 (first release) | 121.1 s | general moves each tested with `kingAttacked` |
+| v1 + revealZone shortcut | 130.8 s | exact, slower: `JQ_REVEAL_SHORTCUT` 0 |
+| v2, palace map, MIN_BLOCKS_PER_MP 4 | 115.5 s | `analyzeKing` builds P = enemy attacks on the palace with the general removed; general moves = popcount, no exact test |
+| **v2, MIN_BLOCKS_PER_MP 3** | **112.4 s** | 168 registers, few spills: **7% faster than v1**, now the default (`build-jieqi.cmd`) |
+| v2, MIN_BLOCKS_PER_MP 2 | 146.9 s | 255 registers, too few warps |
+
+The palace map v2 is checked by `tests/test_jieqi.cpp` (541,963 positions, all OK; perft 1-4 = MinhTri).

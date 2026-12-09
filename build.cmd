@@ -10,13 +10,15 @@ call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliar
 if "%CUDA%"=="" set CUDA=C:\bsg\perft-bench\tools\cuda-venv\Lib\site-packages\nvidia\cu13
 if "%ARCH%"=="" set ARCH=sm_120
 if "%OUT%"=="" set OUT=%~dp0bin\xqperft_gpu.exe
+rem LOG: compiler output (default bin\build.log; give each of several parallel builds its own)
+if "%LOG%"=="" set LOG=%~dp0bin\build.log
 cd /d "%~dp0"
 if not exist bin mkdir bin
 "%CUDA%\bin\nvcc.exe" -O3 -std=c++17 -arch=%ARCH% -I. -I"%CUDA%\include\cccl" -L"%CUDA%\lib\x64" -cudart static ^
   -Xcompiler "/O2 /EHsc /Zc:preprocessor" -Xptxas -v %XQFLAGS% ^
   perft_kernels.cu launcher.cpp main.cpp util.cpp tables.cpp zobrist.cpp ^
-  -o "%OUT%" > bin\build.log 2>&1
+  -o "%OUT%" > "%LOG%" 2>&1
 set RC=%ERRORLEVEL%
-del /q bin\*.exp bin\*.lib 2>nul
-if not "%RC%"=="0" (type bin\build.log & exit /b 1)
+del /q "%OUT:.exe=.exp%" "%OUT:.exe=.lib%" 2>nul
+if not "%RC%"=="0" (type "%LOG%" & exit /b 1)
 echo built %OUT%
