@@ -30,6 +30,10 @@ rules, and exits when that one is DONE too. One job at a time: the first in JOBS
 v5 (2026-12-09, after a Windows Update restart at 17:29 killed perft 12 without a STOP file): also RESUME when there
 is no STOP file but the perft process has been gone for GONE_S (a reboot or a crash), with the same memory rule.
 schtasks /run on a task that is still running (its driver waiting between steps) does nothing, so this is safe.
+v6 (2026-12-10, owner: "If you need GPU, pause the Perft 12/jieqi and resume it when GPU free"): a GPU hold. While
+runs\HOLD-GPU exists (written by another job that needs the GPU, e.g. NhatMinh's nnue training, docs/58 there), the
+governor creates the current job's STOP file if the perft process runs, and never resumes or restarts it. Deleting
+HOLD-GPU lets the normal memory rules resume it (within QUIET_S, 10 minutes).
 """
 import os, subprocess, time
 
@@ -45,6 +49,7 @@ QUIET_S = 600
 RESUME_GB = 16
 STOP_GB = 6
 GONE_S = 600
+HOLD_GPU = os.path.join(RUNS, 'HOLD-GPU')
 
 
 def log(s):
@@ -95,7 +100,13 @@ while current_job():
         last_low = time.time()
     if perft:
         last_seen = time.time()
-    if os.path.exists(STOP):
+    if os.path.exists(HOLD_GPU):
+        if perft and not os.path.exists(STOP):
+            with open(STOP, 'w', encoding='utf-8') as f:
+                f.write(time.strftime('%H:%M:%S') + ' perftgov: HOLD-GPU (another job needs the GPU)\n')
+            log(f'STOP: HOLD-GPU present ({open(HOLD_GPU, encoding="utf-8", errors="replace").read().strip()})')
+        last_low = time.time()   # after the hold, wait QUIET_S before resuming
+    elif os.path.exists(STOP):
         if not perft and time.time() - last_low >= QUIET_S:
             os.remove(STOP)
             r = subprocess.run(['schtasks', '/run', '/tn', TASK], capture_output=True, text=True)
