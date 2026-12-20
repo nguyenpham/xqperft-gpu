@@ -14,8 +14,8 @@ Perft(n) = number of leaf nodes of the legal-move tree of depth n from the start
 | 4 | 197,281 | 3,290,240 | 2,873,631,606 |
 | 5 | 4,865,609 | 133,312,995 | 484,683,489,113 |
 | 6 | 119,060,324 | 5,392,831,844 | 81,428,610,249,163 |
-| 7 | 3,195,901,860 | 217,154,523,878 | (running, see §4) |
-| 8 | 84,998,978,956 | 8,737,663,095,907 | (running, see §4) |
+| 7 | 3,195,901,860 | 217,154,523,878 | 11,512,177,671,139,336 |
+| 8 | 84,998,978,956 | 8,737,663,095,907 | (not run, ~25 days, §4) |
 | 9 | 2,439,530,234,167 | 352,226,653,990,275 | |
 | 10 | 69,352,859,712,417 | 14,187,549,274,751,861 | |
 | 11 | 2,097,651,003,696,806 | 574,296,285,263,222,597 | |
@@ -31,10 +31,10 @@ Sources:
   2013, Nguyen Pham 2026); perft 10 also by this program (801 s) and NhatMinh. Perft 11 and 12 are
   this program's (xqperft-gpu, RTX 5070): perft 11 counted twice with different hash keys
   (2026-11-29, 2026-12-01); perft 12 counted 2026-12-01..08, its check run with other hash keys
-  and table sizes is running (every unit equal so far).
+  and table sizes gave the same number (2026-12-21).
 * **Jieqi**: this program's jieqi build (`bin\jqperft_gpu.exe`, docs/jieqi.md), MinhTri's rules and
   definition (a covered man's move counts once per type still in its bag). Depths 1-5 equal MinhTri
-  and BanksiaBK (MinhTri docs/30 §5); perft 6 is new (2026-12-09, the same with two hash key sets).
+  and BanksiaBK (MinhTri docs/30 §5); perft 6 is new (2026-12-09, the same with two hash key sets); perft 7 is new (2026-12-21, §4).
 
 ## 2. Growth per ply (perft(n) / perft(n-1))
 
@@ -46,7 +46,7 @@ Sources:
 | 4 | 22.2 | 41.3 | 207.3 |
 | 5 | 24.7 | 40.5 | 168.7 |
 | 6 | 24.5 | 40.5 | 168.0 |
-| 7 | 26.8 | 40.3 | |
+| 7 | 26.8 | 40.3 | 141.4 |
 | 8 | 26.6 | 40.2 | |
 | 9 | 28.7 | 40.3 | |
 | 10 | 28.4 | 40.3 | |
@@ -78,20 +78,27 @@ Sources:
 | 4 | 16.7 | 873 | 14,566 |
 | 5 | 27.4 | 3,636 | 99,614 |
 | 6 | 45.3 | 15,099 | 683,927 |
+| 7 | 67.9 | 53,014 | 3,602,169 |
 
 Roughly: **one ply of jieqi is about five plies of chess** in count. Jieqi perft 6 (8.1e13) is
 larger than chess perft 9 (2.4e12) and xiangqi perft 8 (8.7e12), and close to chess perft 10
 (6.9e13). Every chess number of depth n is passed by xiangqi at depth ~0.7 n.
 
 Effort: chess perft 15 (2.0e21) and xiangqi perft 12 (2.3e19) both needed GPUs and days; jieqi
-perft 8 (expected ~1.5e18) is of the same order (§4).
+perft 8 (expected ~1.4-1.7e18) is of the same order (§4).
 
-## 4. Jieqi perft 7 (running)
+## 4. Jieqi perft 7
 
-Extrapolating the two-ply steps (257, 208, 168, next ~140-150) gives perft 7 ~ 1.9e16 and perft 8
-~ 3e18. A 15-minute sample of perft 7 on the RTX 5070 (2026-12-09) finished 3 of the 259 root moves,
-about 7.4e13 nodes each in about 300 s: **perft 7 ~ 17-18 hours** with the faster v2 build. Jieqi
-revelations make far fewer transpositions than xiangqi, so the tables help much less; perft 8 would
-take 2-3 months and is not run (owner, 2026-12-09: "Do Perft 7 instead"). The run (`runs/runjq.py`,
-task "jqperft start 7") starts on its own when the perft 12 check run is done (about 2026-12-12) and
-is stopped / resumed by the memory governor like perft 12. This table is updated when it finishes.
+**Jieqi perft 7 = 11,512,177,671,139,336** (1.15e16), counted 2026-12-21 04:06-09:20 on the RTX 5070
+(`runs/runjq.py`, task "jqperft start 7", right after the xiangqi perft 12 check run). About 5 hours of
+GPU time in two parts (stopped 06:14-06:26 by the memory governor, checkpoints kept everything); the last
+part 10,430 s. Log `runs/jq-start.log`. A check run with other hash keys (`-seed 7`, host TT 4000 MB,
+leaf TT share 0.30) was started 10:50 (`runs/jq-start-seed7.log`); the result is added here when it ends.
+
+The growth factor of ply 7 is **141.4** (after 257, 208, 168): the two-ply steps keep falling as men are
+revealed. The estimate from 2026-12-09 (17-18 hours, ~1.9e16) was too high: the three root moves of the
+15-minute sample were among the biggest, and the rest are smaller (1.15e16 / 259 = 4.4e13 on average,
+not 7.4e13).
+
+Perft 8: the next step would be about 120-125, so ~1.4e18, about 120 times perft 7: **~25 days** of the
+GPU at the rate of perft 7. Not run (owner: perft 7 only; 2026-12-21 "do Perft for jieqi within 3 days").

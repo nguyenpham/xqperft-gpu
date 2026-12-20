@@ -78,6 +78,7 @@ update the hash pair).
 | 4 | 2,873,631,606 | 0.03 s | = MinhTri, = CPU test |
 | 5 | 484,683,489,113 | 1.25 s (4.6 s without TT) | = MinhTri and BanksiaBK (MinhTri: 1,019 s on 8 threads of an M1 Pro) |
 | 6 | **81,428,610,249,163** | 121 s | new; same with Zobrist seed 0 and seed 7 and other TT sizes |
+| 7 | **11,512,177,671,139,336** | ~5 h | new 2026-12-21 (section 4); check run with seed 7 running |
 
 The GPU kernels of the jieqi build use 128 registers and spill (the run-time-typed king analysis
 is inlined at every legality test); about 670 G nodes/s at perft 6 with TTs. Faster kernels are
@@ -101,11 +102,25 @@ with no time limit. Every finished root move and reply (-ckply 2) is checkpointe
 `runs\STOP-JQ`, resume by deleting it and running the task. The governor (`perftgov.py` v4, task
 "xqperft governor") watches this run after perft 12 with the same memory rules (stop under 6 GB
 available, resume after 10 minutes with 16 GB). Host TT size: `runs\htt-jq.txt` (default 6000 MB).
-Log `runs\jq-start.log`, status `runsunjq-status.txt` (last line ends in DONE when perft 7 is done).
+Log `runs\jq-start.log`, status `runs
+unjq-status.txt` (last line ends in DONE when perft 7 is done).
 
 Expected time: a 15-minute perft 7 sample with v1 (2026-12-09) took ~300 s per root move (7.4e13 nodes
 each, ~250 G nodes/s), so perft 7 ~ 18-20 hours; v2 (section 5) is 7% faster: **about 17-18 hours**.
 Perft 8 (~3e18) would take 2-3 months on one RTX 5070 and is not run.
+
+**Result: perft 7 = 11,512,177,671,139,336** (2026-12-21 09:20). The task started on its own at 04:06 when
+the perft 12 check run finished (its waiting driver had been killed on 2026-12-19 and was started again
+2026-12-20 19:36; owner 2026-12-20: "After finishing Perft 12, do Perft for jieqi within 3 days"). The
+governor stopped it once, 06:14-06:26, when another job's test generation left 4.9 GB free; the checkpoints
+kept every finished unit. Total about 5 hours, not 17-18: the 2026-12-09 sample's first root moves were
+among the biggest (average per root move 4.4e13 nodes, not 7.4e13). Last part: 10,430 s, 20,270 GPU calls,
+6.0e10 leaf threads (leaf TT hits 33.4 %), 6.5e8 BFS positions (TT hits 44.3 %), peak BFS memory 133 MB,
+no out-of-memory fallback. Log `runs\jq-start.log`.
+
+Check run (as for perft 6 and xiangqi perft 12): `-seed 7 -htt 4000 -leaftt 0.30`, progress
+`runs\jq-start-seed7.progress`, log `runs\jq-start-seed7.log`, stop file `runs\STOP-JQ7`; started
+2026-12-21 10:50, ~5 hours. Result added here when it ends. Perft 8 (~1.4e18, ~25 days) is not run.
 
 `JQ_REVEAL_SHORTCUT` (jq.h): in the leaf, a covered man revealed outside `revealZone[X][general]`
 (no type could attack the general's squares or pin on its lines) gives the same reply count for
