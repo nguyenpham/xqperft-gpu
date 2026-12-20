@@ -12,3 +12,41 @@
 2026-12-09 16:12:46 started
 2026-12-09 17:18:20 started
 2026-12-09 17:21:33 started
+2026-12-09 18:12:43 started
+2026-12-09 18:19:38 started
+2026-12-10 20:39:51 started
+2026-12-10 20:45:57 STOP: HOLD-GPU present (NhatMinh X1/X2 training (docs/58), from 2026-12-10 20:45)
+2026-12-11 07:15:17 started
+2026-12-11 07:39:44 started
+2026-12-11 14:18:34 RESUME: >= 16 GB available for 10 min (now 20.1 GB, heavy: none); schtasks rc=0
+2026-12-11 18:07:18 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-11 18:06)
+2026-12-11 19:16:09 RESUME: >= 16 GB available for 10 min (now 25.0 GB, heavy: none); schtasks rc=0
+2026-12-11 21:29:45 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-11 21:29)
+2026-12-11 21:47:59 RESUME: >= 16 GB available for 10 min (now 16.9 GB, heavy: none); schtasks rc=0
+2026-12-11 21:50:00 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-11 21:48)
+2026-12-11 23:02:54 RESUME: >= 16 GB available for 10 min (now 20.6 GB, heavy: none); schtasks rc=0
+2026-12-11 23:04:55 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-11 23:04)
+2026-12-12 00:17:49 RESUME: >= 16 GB available for 10 min (now 19.9 GB, heavy: none); schtasks rc=0
+2026-12-12 04:55:05 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-12 04:54)
+2026-12-12 15:59:13 RESUME: >= 16 GB available for 10 min (now 20.5 GB, heavy: none); schtasks rc=0
+2026-12-12 20:46:48 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-12 20:45)
+2026-12-12 21:55:42 RESUME: >= 16 GB available for 10 min (now 17.6 GB, heavy: none); schtasks rc=0
+2026-12-12 23:04:38 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-12 23:03)
+2026-12-13 00:37:51 RESUME: >= 16 GB available for 10 min (now 16.4 GB, heavy: none); schtasks rc=0
+2026-12-13 01:46:47 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-13 01:46)
+2026-12-13 04:22:47 RESUME: >= 16 GB available for 10 min (now 18.6 GB, heavy: none); schtasks rc=0
+2026-12-13 05:37:49 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-13 05:36)
+2026-12-13 20:55:29 RESUME: >= 16 GB available for 10 min (now 18.3 GB, heavy: none); schtasks rc=0
+2026-12-14 07:54:54 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-14 07:54)
+2026-12-14 11:42:18 RESUME: >= 16 GB available for 10 min (now 18.8 GB, heavy: none); schtasks rc=0
+2026-12-14 11:44:19 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-14 11:42)
+2026-12-14 22:46:02 RESUME: >= 16 GB available for 10 min (now 17.7 GB, heavy: none); schtasks rc=0
+2026-12-15 20:13:27 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-15 20:13)
+2026-12-15 23:34:26 RESUME: >= 16 GB available for 10 min (now 18.9 GB, heavy: none); schtasks rc=0
+2026-12-16 14:09:20 STOP: HOLD-GPU present (BSG AI assistant evals + round-5 training (session phampc EGTB), 2026-12-16 14:08)
+2026-12-16 17:54:47 RESUME: >= 16 GB available for 10 min (now 16.5 GB, heavy: none); schtasks rc=0
+2026-12-16 19:36:16 STOP: HOLD-GPU present (NhatMinh plan58 (docs/58), 2026-12-16 19:35)
+2026-12-19 08:44:59 started
+2026-12-19 16:41:33 started
+2026-12-20 08:52:34 started
+2026-12-20 09:02:43 RESUME: >= 16 GB available for 10 min (now 23.3 GB, heavy: none); schtasks rc=0

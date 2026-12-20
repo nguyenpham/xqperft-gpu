@@ -29,8 +29,8 @@ would take ~3.5-4 days at that rate. The owner first decided not to run it (2026
 after the perft 11 check (2026-12-01, §4).
 
 **Perft 12 = 23,220,714,593,053,620,970** (2.32e19), finished 2026-12-08 01:16 in tree mode (`-tree 4`, 461,460
-units, `-htt 3000`, later 8000), stopped and resumed several times. The sum is the program's own 128-bit total. It has
-not been repeated with other hash keys (as perft 11 was) and no outside value exists to compare it with. The log
+units, `-htt 3000`, later 8000), stopped and resumed several times. The sum is the program's own 128-bit total. It was
+repeated with other hash keys and TT sizes (check run below, SAME, 2026-12-21); no outside value exists to compare it with. The log
 lines of the root moves it holds are mirror-consistent (a mirror pair gives equal counts).
 
 **Check run** (owner 2026-12-08: *"Re run Perft 12 with GPU, using different hash and hash size to verify"*):
@@ -38,6 +38,11 @@ lines of the root moves it holds are mirror-consistent (a mirror pair gives equa
 5000 MB (first run 3000, 8000 before 2026-12-03), leaf TT share 0.30 (first run 0.40). Same `-tree 4`, so the
 461,460 per-unit counts in `runs/start12-seed12.progress` can be compared one by one with `start12-tree4.progress`
 if the totals differ. Expected 4-5 days. Stopped and resumed by the memory governor (`perftgov.py` v3) as before.
+
+**Result (2026-12-21 04:04): SAME.** The check run gives **23,220,714,593,053,620,970**, equal to the first run, so
+perft 12 is confirmed with other Zobrist keys and other TT sizes. It ran 2026-12-08 to 2026-12-21 with many stops
+(GPU holds for other jobs, a governor that died on 2026-12-19 and was restarted 2026-12-20 09:02 at 89.6 %); the
+last session took 68,484 s for its part. Status line in `runs/run12v-status.txt`, log `runs/start12-seed12.log`.
 
 GPU stats of the depth-11 iteration: 461,076 GPU calls (subtrees of 7 plies), 1.79e12 leaf threads (leaf TT hits
 39.9 %), 9.05e10 BFS positions (TT hits 29.6 %), the leaf kernel 96 % of GPU time, peak BFS memory 1.27 GB, no
