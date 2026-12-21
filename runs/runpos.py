@@ -4,7 +4,7 @@ for all xiangqi positions but the first one at https://chessprogramming.org/Chin
 
 Positions 2-11 of the Chessprogramming wiki page (read 2026-12-21; the page gives depths 1-10 for each, by Maksim
 Korzh and Nguyen Pham). For each position, smallest tree first, one process:
-    bin\xqperft_gpu.exe "<fen>" 12 -from 1 -ld 7 -htt 6000 -progress runs\pos<N>-12.progress -stop runs\STOP-POS
+    bin\xqperft_gpu_tree.exe "<fen>" 12 -from 1 -ld 7 -htt 6000 -progress runs\pos<N>-12.progress -stop runs\STOP-POS
 so depths 1..12 are printed. Depths 1..10 are compared with the wiki (a check of every position before the new
 depths 11 and 12 count). Checkpoints: every finished root move and reply (-ckply 2) goes to the .progress file and is
 read back on a restart.
@@ -21,7 +21,7 @@ import os, re, subprocess, time
 
 D = r'C:\bsg\xqperft-gpu'
 RUNS = os.path.join(D, 'runs')
-BIN = os.path.join(D, 'bin', 'xqperft_gpu.exe')
+BIN = os.path.join(D, 'bin', 'xqperft_gpu_tree.exe')   # the build with -progress / -stop (plain xqperft_gpu.exe has no checkpoints)
 STOP = os.path.join(RUNS, 'STOP-POS')
 STATUS = os.path.join(RUNS, 'runpos-status.txt')
 JQLOG = os.path.join(RUNS, 'jq-start-seed7.log')
