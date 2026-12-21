@@ -21,3 +21,5 @@
 2026-12-21 18:27:05 position 10: started 1C2ka3/9/C1Hae1h2/p3p3p/6p2/9/P3P3P/3AE4/3p2c2/c1EAK4 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos10-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
 2026-12-21 23:07:19 position 10: perft 11 = 10146250132646366 (1362 s), perft 12 = 302686472354748886 (15361 s); depths 1-10 vs wiki: ALL EQUAL
 2026-12-21 23:07:19 position 5: started CRH1k1e2/3ca4/4ea3/9/2hr5/9/9/4E4/4A4/4KA3 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos5-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
+2026-12-22 04:44:36 position 5: perft 11 = 11862729137256032 (1100 s), perft 12 = 405088265852183609 (19039 s); depths 1-10 vs wiki: ALL EQUAL
+2026-12-22 04:44:37 position 3: started 1ceak4/9/h2a5/2p1p3p/5cp2/2h2H3/6PCP/3AE4/2C6/3A1K1H1 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos3-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
