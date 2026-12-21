@@ -148,3 +148,16 @@ middle calculation thus it can stop and resume at anytime". Driver `runs/run11v1
 Test of tree mode with a stop (2026-12-01, while the perft 11 check shared the GPU): start perft 7 with
 `-tree 4` (461,460 units of perft 3), stopped by the stop file after 31,267 units, a half-written line added by hand,
 resumed: 31,267 units read back, the cut line ignored, total 217,154,523,878 (= CPW).
+
+## Perft 12 of the other wiki positions (2026-12-21, running)
+
+Owner 2026-12-21: *"After completing Jieqi Perft, do following tasks mostly on GPU: calculate Perft GPU 12 for all
+xiangqi positions but the first one at https://chessprogramming.org/Chinese_Chess_Perft_Results"*.
+
+Positions 2-11 of that page (FENs and depths 1-10 copied into `runs/runpos.py`). Before the run, depths 1-6 of all ten
+were counted with `bin\xqperft_gpu.exe <fen> 6 -from 1`: all equal to the wiki. The driver `runs/runpos.py` (task
+"xqperft positions 12", hidden, normal user) starts when the jieqi perft 7 check run has ended and counts each position
+`-from 1` to 12 (`-ld 7 -htt 6000`, checkpoints `runs\pos<N>-12.progress`, stop file `runs\STOP-POS`), smallest
+first (9, 7, 8, 6, 4, 11, 10, 5, 3, 2). Depths 1-10 are compared with the wiki on the way; perft 11 and 12 are new.
+Status `runs/runpos-status.txt`, logs `runs/pos<N>-12.log`. The memory governor (`perftgov.py` v7) watches it.
+Results are added here as positions finish.

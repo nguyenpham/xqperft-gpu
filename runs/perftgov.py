@@ -34,6 +34,9 @@ v6 (2026-12-10, owner: "If you need GPU, pause the Perft 12/jieqi and resume it 
 runs\HOLD-GPU exists (written by another job that needs the GPU, e.g. NhatMinh's nnue training, docs/58 there), the
 governor creates the current job's STOP file if the perft process runs, and never resumes or restarts it. Deleting
 HOLD-GPU lets the normal memory rules resume it (within QUIET_S, 10 minutes).
+v7 (2026-12-21, owner: "After completing Jieqi Perft ... calculate Perft GPU 12 for all xiangqi positions but the
+first one at chessprogramming.org/Chinese_Chess_Perft_Results"): a third job, runpos.py (task "xqperft positions
+12", stop file runs\\STOP-POS, process xqperft_gpu*), same memory and HOLD-GPU rules.
 """
 import os, subprocess, time
 
@@ -43,6 +46,7 @@ STATUS = os.path.join(RUNS, 'perftgov-status.txt')
 JOBS = [
     (os.path.join(RUNS, 'run12v-status.txt'), 'xqperft 12 verify', os.path.join(RUNS, 'STOP'), 'xqperft'),
     (os.path.join(RUNS, 'runjq-status.txt'), 'jqperft start 7', os.path.join(RUNS, 'STOP-JQ'), 'jqperft'),
+    (os.path.join(RUNS, 'runpos-status.txt'), 'xqperft positions 12', os.path.join(RUNS, 'STOP-POS'), 'xqperft'),
 ]
 HEAVY = ('fegtbxq', 'fegtb', 'tbrepack', 'tbcutcheck', 'tbcheck', 'tbsample', 'nhatminh', 'zippy')
 QUIET_S = 600

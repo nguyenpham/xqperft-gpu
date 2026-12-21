@@ -53,3 +53,4 @@
 2026-12-21 06:14:34 STOP: heavy jobs fegtbxq-d1c, 4.9 GB available
 2026-12-21 06:26:45 RESUME: >= 16 GB available for 10 min (now 20.8 GB, heavy: fegtbxq-d1c fegtbxq-d1e); schtasks rc=0
 2026-12-21 09:21:36 all perft jobs DONE; exiting
+2026-12-21 13:53:40 started
