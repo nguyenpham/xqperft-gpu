@@ -34,7 +34,7 @@ Sources:
   and table sizes gave the same number (2026-12-21).
 * **Jieqi**: this program's jieqi build (`bin\jqperft_gpu.exe`, docs/jieqi.md), MinhTri's rules and
   definition (a covered man's move counts once per type still in its bag). Depths 1-5 equal MinhTri
-  and BanksiaBK (MinhTri docs/30 §5); perft 6 is new (2026-12-09, the same with two hash key sets); perft 7 is new (2026-12-21, §4).
+  and BanksiaBK (MinhTri docs/30 §5); perft 6 is new (2026-12-09, the same with two hash key sets); perft 7 is new (2026-12-21, §4, the same with two hash key sets).
 
 ## 2. Growth per ply (perft(n) / perft(n-1))
 
@@ -93,7 +93,7 @@ perft 8 (expected ~1.4-1.7e18) is of the same order (§4).
 (`runs/runjq.py`, task "jqperft start 7", right after the xiangqi perft 12 check run). About 5 hours of
 GPU time in two parts (stopped 06:14-06:26 by the memory governor, checkpoints kept everything); the last
 part 10,430 s. Log `runs/jq-start.log`. A check run with other hash keys (`-seed 7`, host TT 4000 MB,
-leaf TT share 0.30) was started 10:50 (`runs/jq-start-seed7.log`); the result is added here when it ends.
+leaf TT share 0.30), 10:50-14:42 (`runs/jq-start-seed7.log`), gave the **same** number.
 
 The growth factor of ply 7 is **141.4** (after 257, 208, 168): the two-ply steps keep falling as men are
 revealed. The estimate from 2026-12-09 (17-18 hours, ~1.9e16) was too high: the three root moves of the

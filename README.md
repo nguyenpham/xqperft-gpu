@@ -34,8 +34,8 @@ The same program counts **jieqi** (揭棋, covered men revealed on their first m
 covered man's move counts once per type still in its bag). Start position: perft 1-5 = MinhTri
 (259, 66,462, 13,862,869, 2,873,631,606, 484,683,489,113; perft 5 in 1.25 s on the GPU against 17
 minutes for MinhTri on 8 Mac threads), **perft 6 = 81,428,610,249,163** in 121 s (new, same with two
-hash key sets), **perft 7 = 11,512,177,671,139,336** (2026-12-21, about 5 h; check run with other hash keys
-running). Perft 8 (~1.4e18) would take ~25 days and is not run. Details:
+hash key sets), **perft 7 = 11,512,177,671,139,336** (2026-12-21, about 5 h; the same with other hash
+keys and TT sizes). Perft 8 (~1.4e18) would take ~25 days and is not run. Details:
 [docs/jieqi.md](docs/jieqi.md). Chess / xiangqi / jieqi start-position perft compared:
 [docs/compare-chess-xiangqi-jieqi.md](docs/compare-chess-xiangqi-jieqi.md).
 

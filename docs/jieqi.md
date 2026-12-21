@@ -78,7 +78,7 @@ update the hash pair).
 | 4 | 2,873,631,606 | 0.03 s | = MinhTri, = CPU test |
 | 5 | 484,683,489,113 | 1.25 s (4.6 s without TT) | = MinhTri and BanksiaBK (MinhTri: 1,019 s on 8 threads of an M1 Pro) |
 | 6 | **81,428,610,249,163** | 121 s | new; same with Zobrist seed 0 and seed 7 and other TT sizes |
-| 7 | **11,512,177,671,139,336** | ~5 h | new 2026-12-21 (section 4); check run with seed 7 running |
+| 7 | **11,512,177,671,139,336** | ~5 h | new 2026-12-21 (section 4); same with seed 7 and other TT sizes |
 
 The GPU kernels of the jieqi build use 128 registers and spill (the run-time-typed king analysis
 is inlined at every legality test); about 670 G nodes/s at perft 6 with TTs. Faster kernels are
@@ -120,7 +120,8 @@ no out-of-memory fallback. Log `runs\jq-start.log`.
 
 Check run (as for perft 6 and xiangqi perft 12): `-seed 7 -htt 4000 -leaftt 0.30`, progress
 `runs\jq-start-seed7.progress`, log `runs\jq-start-seed7.log`, stop file `runs\STOP-JQ7`; started
-2026-12-21 10:50, ~5 hours. Result added here when it ends. Perft 8 (~1.4e18, ~25 days) is not run.
+2026-12-21 10:50, ended 14:42: **11,512,177,671,139,336, SAME** (14,328 s, depth 7 only, so with cold tables).
+Perft 8 (~1.4e18, ~25 days) is not run.
 
 `JQ_REVEAL_SHORTCUT` (jq.h): in the leaf, a covered man revealed outside `revealZone[X][general]`
 (no type could attack the general's squares or pin on its lines) gives the same reply count for
