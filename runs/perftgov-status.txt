@@ -54,3 +54,8 @@
 2026-12-21 06:26:45 RESUME: >= 16 GB available for 10 min (now 20.8 GB, heavy: fegtbxq-d1c fegtbxq-d1e); schtasks rc=0
 2026-12-21 09:21:36 all perft jobs DONE; exiting
 2026-12-21 13:53:40 started
+2026-12-21 14:03:50 RESTART: no STOP file and no xqperft process for 10 min (reboot or crash; 23.8 GB available); schtasks rc=0
+2026-12-21 14:13:57 RESTART: no STOP file and no xqperft process for 10 min (reboot or crash; 23.7 GB available); schtasks rc=0
+2026-12-21 14:24:05 RESTART: no STOP file and no xqperft process for 10 min (reboot or crash; 22.4 GB available); schtasks rc=0
+2026-12-21 14:34:13 RESTART: no STOP file and no xqperft process for 10 min (reboot or crash; 23.4 GB available); schtasks rc=0
+2026-12-21 14:44:20 RESTART: no STOP file and no xqperft process for 10 min (reboot or crash; 23.7 GB available); schtasks rc=0

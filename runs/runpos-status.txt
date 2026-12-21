@@ -9,3 +9,11 @@
 2026-12-21 14:46:16 position 9: started 2e1ka3/9/e3H4/4h4/9/9/9/4C4/2p6/2EK5 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos9-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
 2026-12-21 14:47:42 position 9: perft 11 = 16553263279424 (11 s), perft 12 = 231858110973172 (73 s); depths 1-10 vs wiki: ALL EQUAL
 2026-12-21 14:47:42 position 7: started C1hHk4/9/9/9/9/9/h1pp5/E3C4/9/3A1K3 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos7-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
+2026-12-21 14:51:31 position 7: perft 11 = 137297505551611 (18 s), perft 12 = 2089905859689687 (206 s); depths 1-10 vs wiki: ALL EQUAL
+2026-12-21 14:51:31 position 8: started 4ka3/4a4/9/9/4H4/p8/9/4C3c/7h1/2EK5 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos8-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
+2026-12-21 14:57:32 position 8: perft 11 = 396973293353889 (36 s), perft 12 = 8719834550470063 (320 s); depths 1-10 vs wiki: ALL EQUAL
+2026-12-21 14:57:32 position 6: started R1H1k1e2/9/3aea3/9/2hr5/2E6/9/4E4/4A4/4KA3 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos6-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
+2026-12-21 15:05:23 position 6: perft 11 = 499837796666219 (46 s), perft 12 = 12235221305705854 (419 s); depths 1-10 vs wiki: ALL EQUAL
+2026-12-21 15:05:24 position 4: started 5a3/3k5/3aR4/9/5r3/5h3/9/3A1A3/5K3/2EC2E2 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos4-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
+2026-12-21 15:15:34 position 4: perft 11 = 772345699926359 (70 s), perft 12 = 16629236677989128 (532 s); depths 1-10 vs wiki: ALL EQUAL
+2026-12-21 15:15:34 position 11: started ChH1k1e2/c3a4/4ea3/9/2hr5/9/9/4C4/4A4/4KA3 w - - 0 1 12 -from 1 -ld 7 -htt 6000 -progress C:\bsg\xqperft-gpu\runs\pos11-12.progress -stop C:\bsg\xqperft-gpu\runs\STOP-POS
