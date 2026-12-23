@@ -37,6 +37,13 @@ HOLD-GPU lets the normal memory rules resume it (within QUIET_S, 10 minutes).
 v7 (2026-12-21, owner: "After completing Jieqi Perft ... calculate Perft GPU 12 for all xiangqi positions but the
 first one at chessprogramming.org/Chinese_Chess_Perft_Results"): a third job, runpos.py (task "xqperft positions
 12", stop file runs\\STOP-POS, process xqperft_gpu*), same memory and HOLD-GPU rules.
+v8 (2026-12-24): respect the Felicity regen watchdog's yield (D:\bsg-run\xqd2\watchdog.ps1). That watchdog makes
+STOP-POS while a Felicity generator (fegtbxq-*) holds more than its yield size (14 GB private) so perft gives that
+memory back. When the generator is suspended (HOLD-MATE during NhatMinh's timed matches) its pages are on disk, so
+"available memory" looks high (20 GB) and v7 deleted STOP-POS and restarted perft every 2 minutes, and the watchdog
+stopped it again each time (a loop, 06:00-06:10 on 12-24; each restart costs about 40 s of load and checkpoint).
+Now a generator whose private memory passes GEN_YIELD_GB counts as "memory low": no resume or restart until it
+has been below that size for QUIET_S.
 """
 import os, subprocess, time
 
@@ -54,6 +61,18 @@ RESUME_GB = 16
 STOP_GB = 6
 GONE_S = 600
 HOLD_GPU = os.path.join(RUNS, 'HOLD-GPU')
+GEN_YIELD_GB = 14   # = watchdog.ps1 -YieldGB of the Felicity regen (resume.ps1 passes 14)
+
+
+def big_generator_gb():
+    """Largest private memory (GB) of a running Felicity generator (fegtbxq-*), suspended or not; 0 if none."""
+    out = subprocess.run(['powershell', '-NoProfile', '-Command',
+                          "(Get-Process fegtbxq-* -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Maximum).Maximum"],
+                         capture_output=True, text=True).stdout.strip()
+    try:
+        return float(out.splitlines()[-1]) / 2**30
+    except (ValueError, IndexError):
+        return 0.0
 
 
 def log(s):
@@ -100,7 +119,8 @@ while current_job():
     heavy = sorted({n for n in names if n.startswith(HEAVY)})
     perft = any(n.startswith(PREFIX) for n in names)
     av = avail_gb()
-    if av < RESUME_GB:
+    gen = big_generator_gb()
+    if av < RESUME_GB or gen > GEN_YIELD_GB:   # v8: a big (maybe suspended) generator holds its memory too
         last_low = time.time()
     if perft:
         last_seen = time.time()
