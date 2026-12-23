@@ -160,7 +160,9 @@ were counted with `bin\xqperft_gpu.exe <fen> 6 -from 1`: all equal to the wiki. 
 `-from 1` to 12 (`-ld 7 -htt 6000`, checkpoints `runs\pos<N>-12.progress`, stop file `runs\STOP-POS`), smallest
 first (9, 7, 8, 6, 4, 11, 10, 5, 3, 2). Depths 1-10 are compared with the wiki on the way; perft 11 and 12 are new.
 Status `runs/runpos-status.txt`, logs `runs/pos<N>-12.log`. The memory governor (`perftgov.py` v7) watches it.
-Results are added here as positions finish.
+Results are added here as positions finish. Position 3 finished 2026-12-23 11:01 (resumed three times from its
+checkpoint after HOLD-GPU / STOP-POS pauses: the resumes read the saved units back, nothing was recounted). Position 2,
+the largest, started 11:01.
 
 | position | perft 11 | perft 12 | time (11 / 12) | depths 1-10 vs wiki |
 |---:|---:|---:|---|---|
@@ -172,3 +174,4 @@ Results are added here as positions finish.
 | 11 | 5,126,406,509,896,569 | 185,641,758,528,975,915 | 626 s / 10,803 s | all equal |
 | 10 | 10,146,250,132,646,366 | 302,686,472,354,748,886 | 1,362 s / 15,361 s | all equal |
 | 5 | 11,862,729,137,256,032 | 405,088,265,852,183,609 | 1,100 s / 19,039 s | all equal |
+| 3 | 17,194,311,401,309,852 | 610,155,580,622,647,759 | 2,726 s / ≈ 23,000 s (four sittings, paused for NhatMinh training and RAM; 5,695 s in the last) | all equal |
